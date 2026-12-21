@@ -5,6 +5,7 @@ import { ChevronLeft, Save } from 'lucide-react';
 import { useInspectionStore } from '../store/inspectionStore';
 import { useTranslation } from '../i18n/useTranslations';
 import LanguageToggle from './shared/LanguageToggle';
+import FullScreenSpinner from './shared/FullScreenSpinner';
 import type { InspectionType } from '../types/inspection';
 
 export default function DeviceDetails() {
@@ -20,6 +21,7 @@ export default function DeviceDetails() {
     updateDeviceInForm,
     setCurrentForm,
     areas,
+    isRestoringForm,
   } = useInspectionStore();
 
   // מצא את המכשיר לפי GUID; אם (במקרי קצה) הגיע מספר מכשיר ב־URL — בצע fallback
@@ -48,10 +50,10 @@ export default function DeviceDetails() {
 
   // guard: אם אין טופס נוכחי – חזור לסריקה
   useEffect(() => {
-    if (!currentForm) {
+    if (!currentForm && !isRestoringForm) {
       history.replace('/inspection/scan');
     }
-  }, [currentForm, history]);
+  }, [currentForm, isRestoringForm, history]);
 
   // אם נכנסתי ישירות / רעננתי – טען מכשירים לפי האזור של הטופס
   useEffect(() => {
@@ -65,7 +67,7 @@ export default function DeviceDetails() {
 
   if (!currentForm || !device) {
     // מצב ביניים — או שאין טופס (כבר בוצע redirect), או שטוענים מכשירים
-    return null;
+    return isRestoringForm ? <FullScreenSpinner /> : null;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {

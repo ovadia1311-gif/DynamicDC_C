@@ -59,6 +59,9 @@ export interface InspectionState {
   isLoadingInspectors: boolean;
   inspectorsError: string | null;
 
+  /** true בזמן שחזור הטופס הפעיל אחרי רענון */
+  isRestoringForm: boolean;
+
   getCurrentUser: () => User | null;
   isAdmin: () => boolean;
   isMaster: () => boolean;
@@ -69,6 +72,7 @@ export interface InspectionState {
   initializeApp: () => Promise<void>;
 
   setCurrentForm: (form: InspectionForm | null) => void;
+  restoreCurrentForm: () => Promise<void>;
 
   addForm: (form: InspectionForm) => Promise<void>;
   updateForm: (form: InspectionForm) => Promise<void>;

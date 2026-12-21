@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { normalizeRole, readLocalUser, readSelectedUnitId } from './helpers';
+import { normalizeRole, readLocalUser, readSelectedUnitId, readActiveFormId } from './helpers';
 import type { InspectionState } from './storeTypes';
 import { createSessionSlice } from './sessionSlice';
 import { createFormsSlice } from './formsSlice';
@@ -58,6 +58,9 @@ export const useInspectionStore = create<InspectionState>(
 
     isLoadingInspectors: false,
     inspectorsError: null,
+
+    // יש טופס פתוח שנשמר + משתמש מחובר -> המסכים מחכים לשחזור במקום להפנות החוצה
+    isRestoringForm: !!initialUser && !!readActiveFormId(),
     ...createSessionSlice(set, get),
     ...createFormsSlice(set, get),
     ...createDevicesSlice(set, get),

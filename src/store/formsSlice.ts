@@ -1,11 +1,12 @@
 import { api } from '../config/api';
 import type { InspectionForm } from '../types/inspection';
 import { API } from './apiPaths';
-import { belongsToUnit, errorMessage } from './helpers';
+import { belongsToUnit, errorMessage, readActiveFormId, writeActiveFormId } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 export type FormsSliceKeys =
   | 'setCurrentForm'
+  | 'restoreCurrentForm'
   | 'addForm'
   | 'updateForm'
   | 'deleteForm'
@@ -20,9 +21,66 @@ export const createFormsSlice = (
   get: GetState
 ): Pick<InspectionState, FormsSliceKeys> => ({
     setCurrentForm: (form) => {
+      // שומרים רק את המזהה של טופס פתוח, כדי לשחזר אותו מהשרת אחרי רענון
+      writeActiveFormId(form && !form.endTime ? String(form.id) : null);
+
       set({
         currentForm: form,
       });
+    },
+
+    /**
+     * שחזור הטופס הפעיל אחרי רענון / שינה של הטלפון.
+     * הטופס נשמר בשרת כבר בתחילת הבדיקה, אז טוענים אותו משם לפי המזהה שנשמר.
+     */
+    restoreCurrentForm: async () => {
+      const formId = readActiveFormId();
+
+      if (get().currentForm || !formId || !get().getCurrentUser()) {
+        set({ isRestoringForm: false });
+        return;
+      }
+
+      set({ isRestoringForm: true });
+
+      try {
+        // טוען אזורים, טפסים ומכשירים - כל מה שמסכי הבדיקה צריכים
+        await get().initializeApp();
+
+        let form = get().forms.find(
+          (f) => String(f.id) === formId
+        );
+
+        // טופס שהתחיל לפני תחילת החודש לא נמצא בטווח הרגיל - מחפשים ביומיים האחרונים
+        const unitId = get().getEffectiveUnitId();
+        if (!form && unitId) {
+          const since = new Date();
+          since.setDate(since.getDate() - 2);
+
+          const { data } = await api.get(API.forms, {
+            params: {
+              unitId,
+              startDate: since.toISOString(),
+              endDate: new Date().toISOString(),
+            },
+          });
+
+          form = (Array.isArray(data) ? data : []).find(
+            (f: InspectionForm) => String(f.id) === formId
+          );
+        }
+
+        if (form && !form.endTime) {
+          set({ currentForm: form });
+        } else {
+          // הטופס הסתיים או לא קיים - לא משחזרים
+          writeActiveFormId(null);
+        }
+      } catch {
+        // שגיאת רשת: משאירים את המזהה כדי לנסות שוב ברענון הבא
+      } finally {
+        set({ isRestoringForm: false });
+      }
     },
 
     /** ---------------- Forms ---------------- */
@@ -83,6 +141,11 @@ export const createFormsSlice = (
           `${API.forms}/${(form as any).id}`,
           form
         );
+
+        // סיום בדיקה (endTime) - אין יותר טופס פעיל לשחזר
+        if (form.endTime && readActiveFormId() === String(form.id)) {
+          writeActiveFormId(null);
+        }
 
         await get().loadForms();
       } catch (error) {

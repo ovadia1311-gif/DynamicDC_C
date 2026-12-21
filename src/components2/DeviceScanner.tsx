@@ -1,17 +1,21 @@
 
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import Webcam from 'react-webcam';
 import jsQR from 'jsqr';
 import { useInspectionStore } from '../store/inspectionStore';
 import { useTranslation } from '../i18n/useTranslations';
 import LanguageToggle from './shared/LanguageToggle';
+import FullScreenSpinner from './shared/FullScreenSpinner';
 import { QrCode, ClipboardCheck, ClipboardList, LogOut, Building2, Clock, Camera, RefreshCw, CameraOff } from 'lucide-react';
+
+/** רוחב מקסימלי של פריים לסריקה (פיקסלים) */
+const MAX_SCAN_WIDTH = 960;
 
 export default function DeviceScanner() {
   const navigate = useHistory();
   const { t, isRTL } = useTranslation();
-  const { currentForm, addForm, updateForm, devices, areas } = useInspectionStore();
+  const { currentForm, addForm, updateForm, devices, areas, isRestoringForm } = useInspectionStore();
   const [error, setError] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(true);
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
@@ -20,29 +24,40 @@ export default function DeviceScanner() {
   const webcamRef = useRef<Webcam | null>(null);
   const scanInterval = useRef<NodeJS.Timeout>();
 
+  // קנבס אחד שנשמר בין סריקות (במקום ליצור קנבס ותמונה חדשים 5 פעמים בשנייה)
+  const scanCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
   const capture = useCallback(() => {
     const webcam = webcamRef.current;
     if (!webcam || !isScanning) return;
 
-    const imageSrc = webcam.getScreenshot();
-    if (!imageSrc) return;
+    // לא סורקים כשהמסך כבוי / האפליקציה ברקע
+    if (document.hidden) return;
 
-    // Create an image to draw to canvas
-    const image = new Image();
-    image.src = imageSrc;
-    image.onload = () => {
-      // Create canvas and get context
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+    // קוראים את הפריים ישירות מהווידאו, בלי להמיר לתמונת JPEG בכל סריקה
+    const video = webcam.video;
+    if (!video || video.readyState < 2 || !video.videoWidth) return;
 
-      // Draw image to canvas
-      ctx.drawImage(image, 0, 0);
+    // מקטינים לרוחב 960 לכל היותר - מספיק לזיהוי QR, ופחות עבודה למעבד של הטלפון
+    const scale = Math.min(1, MAX_SCAN_WIDTH / video.videoWidth);
+    const width = Math.round(video.videoWidth * scale);
+    const height = Math.round(video.videoHeight * scale);
+
+    if (!scanCanvasRef.current) {
+      scanCanvasRef.current = document.createElement('canvas');
+    }
+    const canvas = scanCanvasRef.current;
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+
+    {
+      ctx.drawImage(video, 0, 0, width, height);
 
       // Get image data for QR code scanning
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const imageData = ctx.getImageData(0, 0, width, height);
       const code = jsQR(imageData.data, imageData.width, imageData.height);
 
       if (code) {
@@ -72,7 +87,7 @@ export default function DeviceScanner() {
         }
       }
       setScanning(false);
-    };
+    }
   }, [isScanning, devices, navigate]);
 
   // Start/stop scanning
@@ -115,8 +130,15 @@ export default function DeviceScanner() {
     }
   };
 
+  // אין טופס פעיל (ולא מחכים לשחזור אחרי רענון) - חוזרים לפתיחת טופס במקום מסך לבן
+  useEffect(() => {
+    if (!currentForm && !isRestoringForm) {
+      navigate.replace('/new-form');
+    }
+  }, [currentForm, isRestoringForm, navigate]);
+
   if (!currentForm) {
-    return null;
+    return isRestoringForm ? <FullScreenSpinner /> : null;
   }
 
   // Calculate progress
@@ -141,14 +163,14 @@ export default function DeviceScanner() {
 
   return (
     <div className={`min-h-screen bg-gray-50 ${isRTL ? 'rtl' : 'ltr'}`}>
-      <div className="max-w-2xl mx-auto p-4 sm:p-6 space-y-6">
-        <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-8 mt-16 sm:mt-8">
-          <div className="text-center mb-6">
-            <h2 className={`text-2xl font-bold flex items-center justify-center gap-3 text-gray-900 ${isRTL ? 'space-x-reverse' : ''}`}>
-              <QrCode className="w-8 h-8 text-blue-600 flex-shrink-0" />
+      <div className="max-w-2xl mx-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
+        <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 mt-2 sm:mt-8">
+          <div className="text-center mb-4 sm:mb-6">
+            <h2 className={`text-xl sm:text-2xl font-bold flex items-center justify-center gap-3 text-gray-900 ${isRTL ? 'space-x-reverse' : ''}`}>
+              <QrCode className="w-7 h-7 sm:w-8 sm:h-8 text-blue-600 flex-shrink-0" />
               {t.scanner.currentSession}
             </h2>
-            <div className="mt-6 space-y-3">
+            <div className="mt-3 sm:mt-6 space-y-1 sm:space-y-3">
               <p className={`text-gray-700 flex items-center justify-center gap-3 ${isRTL ? 'space-x-reverse' : ''}`}>
                 <ClipboardCheck className="w-6 h-6 text-gray-500 flex-shrink-0" />
                 {t.dashboard.inspector}: {currentForm.inspectorName}
@@ -179,9 +201,9 @@ export default function DeviceScanner() {
             </div>
           )}
 
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {/* Progress Bar */}
-            <div className="bg-gray-100 rounded-lg p-4">
+            <div className="bg-gray-100 rounded-lg p-3 sm:p-4">
               <div className="flex items-center justify-between mb-2">
                 <span className={`text-sm font-medium text-gray-700 ${isRTL ? 'text-right' : 'text-left'}`}>
                   {t.dashboard.devicesInspected}
@@ -211,7 +233,7 @@ export default function DeviceScanner() {
                 screenshotFormat="image/jpeg"
                 videoConstraints={videoConstraints}
                 className="w-full"
-                style={{ height: '320px', objectFit: 'cover' }}
+                style={{ height: 'min(320px, 45vh)', objectFit: 'cover' }}
               />
               {scanning && (
                 <div className="absolute inset-0 border-4 border-blue-500 animate-pulse pointer-events-none rounded-xl">
@@ -246,10 +268,10 @@ export default function DeviceScanner() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <button
             onClick={() => navigate.push('/inspection/inspected')}
-            className="flex flex-col items-center justify-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 gap-3 group active:scale-95"
+            className="flex flex-col items-center justify-center p-4 sm:p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 gap-2 sm:gap-3 group active:scale-95"
           >
             <ClipboardCheck className="w-8 h-8 text-green-600 group-hover:text-green-700 flex-shrink-0" />
             <span className="text-base font-semibold text-gray-700 text-center">{t.scanner.inspectedDevices}</span>
@@ -257,7 +279,7 @@ export default function DeviceScanner() {
 
           <button
             onClick={() => navigate.push('/inspection/uninspected')}
-            className={`flex flex-col items-center justify-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 gap-3 group active:scale-95 relative ${remainingDevices.length > 0 ? 'ring-2 ring-amber-200' : 'opacity-50'
+            className={`flex flex-col items-center justify-center p-4 sm:p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 gap-2 sm:gap-3 group active:scale-95 relative ${remainingDevices.length > 0 ? 'ring-2 ring-amber-200' : 'opacity-50'
               }`}
           >
             <ClipboardList className={`w-8 h-8 ${remainingDevices.length > 0 ? 'text-amber-600 group-hover:text-amber-700' : 'text-gray-400'} flex-shrink-0`} />

@@ -1,6 +1,6 @@
 import { api } from '../config/api';
 import { API } from './apiPaths';
-import { normalizeRole, readLocalUser, writeLocalUser, clearLocalUser, readSelectedUnitId, writeSelectedUnitId, parseMaybeStringJson, normalizeIsValid, userFromAdPayload, emptyScopedData } from './helpers';
+import { normalizeRole, readLocalUser, writeLocalUser, clearLocalUser, readSelectedUnitId, writeSelectedUnitId, parseMaybeStringJson, normalizeIsValid, userFromAdPayload, emptyScopedData, writeActiveFormId } from './helpers';
 import { resetInitCache } from './sessionSlice';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
@@ -90,6 +90,8 @@ export const createAuthSlice = (
         60 * 60 * 24
       );
 
+      writeActiveFormId(null);
+
       const isMaster =
         normalizeRole(user.role) ===
         'master';
@@ -161,6 +163,8 @@ export const createAuthSlice = (
         60 * 60 * 24
       );
 
+      writeActiveFormId(null);
+
       writeSelectedUnitId(null);
 
       set({
@@ -173,6 +177,7 @@ export const createAuthSlice = (
 
     signOut: async () => {
       resetInitCache();
+      writeActiveFormId(null);
 
       clearLocalUser();
       writeSelectedUnitId(null);

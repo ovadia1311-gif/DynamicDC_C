@@ -23,6 +23,11 @@ const App: React.FC = () => {
     return () => setUnauthorizedHandler(null);
   }, [history]);
 
+  // אחרי רענון / שינה של הטלפון - משחזרים את הטופס הפעיל (אם היה)
+  useEffect(() => {
+    useInspectionStore.getState().restoreCurrentForm();
+  }, []);
+
   // אם יש לך dark mode מה-store אחר—תחליף כאן.
   const isDarkMode = false;
   const { defaultAlgorithm, darkAlgorithm } = theme;

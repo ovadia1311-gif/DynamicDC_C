@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Info, Building2, Search, RotateCcw } from 'lucide-react';
 import { useInspectionStore } from '../store/inspectionStore';
+import FullScreenSpinner from './shared/FullScreenSpinner';
 import { useTranslation } from '../i18n/useTranslations';
 import LanguageToggle from './shared/LanguageToggle';
 
@@ -10,18 +11,18 @@ export default function DeviceList() {
   const navigate = useHistory();
   const { t, isRTL } = useTranslation();
   const location = useLocation();
-  const { currentForm, devices, areas, updateForm, uninspectDeviceInForm } = useInspectionStore();
+  const { currentForm, devices, areas, updateForm, uninspectDeviceInForm, isRestoringForm } = useInspectionStore();
   const isInspected = location.pathname === '/inspection/inspected';
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    if (!currentForm) {
+    if (!currentForm && !isRestoringForm) {
       navigate.push('/');
     }
-  }, [currentForm, navigate]);
+  }, [currentForm, isRestoringForm, navigate]);
 
   if (!currentForm) {
-    return null;
+    return isRestoringForm ? <FullScreenSpinner /> : null;
   }
 
   // Filter devices by current terminal and inspection status

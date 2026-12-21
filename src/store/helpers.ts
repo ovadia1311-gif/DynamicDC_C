@@ -303,3 +303,19 @@ export function errorMessage(error: unknown): string | undefined {
 
   return undefined;
 }
+
+/** ---------------- טופס פעיל (שחזור אחרי רענון / שינה של הטלפון) ---------------- */
+
+const LS_ACTIVE_FORM_KEY = 'activeFormId';
+
+export function readActiveFormId(): string | null {
+  return localStorage.getItem(LS_ACTIVE_FORM_KEY) || null;
+}
+
+export function writeActiveFormId(formId: string | null) {
+  if (formId) {
+    localStorage.setItem(LS_ACTIVE_FORM_KEY, formId);
+  } else {
+    localStorage.removeItem(LS_ACTIVE_FORM_KEY);
+  }
+}
