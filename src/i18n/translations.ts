@@ -129,6 +129,12 @@ export interface Translations {
     ended: string;
     loadMore: string;
     showingFormsFrom: string;
+    dateRange: string;
+    thisMonth: string;
+    lastMonth: string;
+    last3Months: string;
+    last6Months: string;
+    thisYear: string;
     to: string;
 
     // ⬇️ NEW: used by MasterUserManagement header
@@ -499,6 +505,12 @@ export const translations: Record<'en' | 'he', Translations> = {
       ended: 'Ended',
       loadMore: 'Load more',
       showingFormsFrom: 'Showing forms from',
+      dateRange: 'Date range',
+      thisMonth: 'This month',
+      lastMonth: 'Last month',
+      last3Months: 'Last 3 months',
+      last6Months: 'Last 6 months',
+      thisYear: 'This year',
       to: 'to',
 
       // NEW
@@ -830,6 +842,12 @@ export const translations: Record<'en' | 'he', Translations> = {
       ended: 'הסתיים',
       loadMore: 'טען עוד',
       showingFormsFrom: 'מציג טפסים מ',
+      dateRange: 'טווח תאריכים',
+      thisMonth: 'החודש',
+      lastMonth: 'חודש שעבר',
+      last3Months: '3 חודשים אחרונים',
+      last6Months: '6 חודשים אחרונים',
+      thisYear: 'השנה',
       to: 'עד',
 
       // NEW

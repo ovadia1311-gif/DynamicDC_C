@@ -13,6 +13,7 @@ export type FormsSliceKeys =
   | 'loadForms'
   | 'loadMoreForms'
   | 'resetFormsDateRange'
+  | 'setFormsDateRange'
   | 'updateDeviceInForm'
   | 'uninspectDeviceInForm';
 
@@ -365,6 +366,15 @@ export const createFormsSlice = (
           isLoadingMoreForms: false,
         });
       }
+    },
+
+    setFormsDateRange: async (startDate, endDate) => {
+      set({
+        formsDateRange: { startDate, endDate },
+        hasMoreForms: true,
+      });
+
+      await get().loadForms();
     },
 
     resetFormsDateRange: () => {

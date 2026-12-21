@@ -1,11 +1,12 @@
 
 import React, { useState, useEffect } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useHistory, useLocation } from 'react-router-dom';
 import { useInspectionStore } from '../store/inspectionStore';
 import { useTranslation } from '../i18n/useTranslations';
 import LanguageToggle from './shared/LanguageToggle';
 import UnitSelector from './shared/UnitSelector';
 import DeviceManagement from './DeviceManagement';
+import dayjs, { Dayjs } from 'dayjs';
 import {
   ClipboardList, Filter, Trash2, LayoutGrid, Settings, Menu, X, LogOut,
   CheckCircle2, Clock, PlayCircle, AlertTriangle, FilePlus, Users, Building2,
@@ -39,13 +40,49 @@ export default function ManagementDashboard() {
     hasMoreForms,
     isLoadingMoreForms,
     loadMoreForms,
-    formsDateRange
+    formsDateRange,
+    setFormsDateRange
   } = useInspectionStore();
+
+  // ---- טווח תאריכים לטפסים ----
+  type RangePreset = 'thisMonth' | 'lastMonth' | 'last3Months' | 'last6Months' | 'thisYear' | 'custom';
+  const [rangePreset, setRangePreset] = useState<RangePreset>('thisMonth');
+  const toInputDate = (d: Date) => dayjs(d).format('YYYY-MM-DD');
+
+  const applyRange = (from: Dayjs, to: Dayjs) => {
+    if (!from.isValid() || !to.isValid() || from.isAfter(to)) return;
+    setFormsDateRange(from.startOf('day').toDate(), to.endOf('day').toDate());
+  };
+
+  const handlePresetChange = (preset: RangePreset) => {
+    setRangePreset(preset);
+    const now = dayjs();
+    switch (preset) {
+      case 'thisMonth': return applyRange(now.startOf('month'), now);
+      case 'lastMonth': {
+        const last = now.subtract(1, 'month');
+        return applyRange(last.startOf('month'), last.endOf('month'));
+      }
+      case 'last3Months': return applyRange(now.subtract(3, 'month'), now);
+      case 'last6Months': return applyRange(now.subtract(6, 'month'), now);
+      case 'thisYear': return applyRange(now.startOf('year'), now);
+    }
+  };
   const [areaFilter, setAreaFilter] = useState<string>('all');
   const [shiftFilter, setShiftFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<FormStatus>('all');
   const [formToDelete, setFormToDelete] = useState<string | null>(null);
   const [currentView, setCurrentView] = useState<View>('forms');
+
+  // מעבר מהתפריט המשותף (NavMenu) עם view מבוקש בכתובת: ?view=devices / ?view=forms
+  // (HashRouter לא מעביר location.state, לכן פרמטר בכתובת)
+  const location = useLocation();
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get('view');
+    if (requested === 'forms' || requested === 'devices') {
+      setCurrentView(requested);
+    }
+  }, [location.search]);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -59,6 +96,11 @@ export default function ManagementDashboard() {
 
   // Reload data when selected unit changes
   const { selectedUnitId } = useInspectionStore();
+
+  // החלפת יחידה מאפסת את טווח התאריכים לחודש הנוכחי (ב-store) - מסנכרנים גם את הבחירה במסך
+  useEffect(() => {
+    setRangePreset('thisMonth');
+  }, [selectedUnitId]);
   useEffect(() => {
     if (currentUser) {
       loadForms();
@@ -192,18 +234,18 @@ export default function ManagementDashboard() {
     <div className={`min-h-screen bg-gray-50 ${isRTL ? 'rtl' : 'ltr'}`}>
       {/* Header */}
       <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center space-x-3">
               {currentView === 'devices' ? (
                 <>
                   <Settings className="w-8 h-8 text-blue-600" />
-                  <h1 className="text-2xl font-bold text-gray-900">{t.deviceManagement.title}</h1>
+                  <h1 className="text-xl sm:text-2xl font-bold text-gray-900">{t.deviceManagement.title}</h1>
                 </>
               ) : (
                 <>
                   <LayoutGrid className="w-8 h-8 text-blue-600" />
-                  <h1 className="text-2xl font-bold text-gray-900">{t.dashboard.title}</h1>
+                  <h1 className="text-xl sm:text-2xl font-bold text-gray-900">{t.dashboard.title}</h1>
                 </>
               )}
             </div>
@@ -322,6 +364,45 @@ export default function ManagementDashboard() {
                   {t.dashboard.filters}
                 </h2>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                  {/* Date range: quick ranges + from/to (native date fields work well on phones) */}
+                  <select
+                    aria-label={t.dashboard.dateRange}
+                    value={rangePreset}
+                    onChange={(e) => handlePresetChange(e.target.value as RangePreset)}
+                    className={`rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm ${isRTL ? 'text-right' : 'text-left'}`}
+                  >
+                    <option value="thisMonth">{t.dashboard.thisMonth}</option>
+                    <option value="lastMonth">{t.dashboard.lastMonth}</option>
+                    <option value="last3Months">{t.dashboard.last3Months}</option>
+                    <option value="last6Months">{t.dashboard.last6Months}</option>
+                    <option value="thisYear">{t.dashboard.thisYear}</option>
+                    {rangePreset === 'custom' && <option value="custom">{t.dashboard.dateRange}</option>}
+                  </select>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="date"
+                      aria-label={t.dashboard.dateRange}
+                      value={toInputDate(formsDateRange.startDate)}
+                      max={toInputDate(formsDateRange.endDate)}
+                      onChange={(e) => {
+                        setRangePreset('custom');
+                        applyRange(dayjs(e.target.value), dayjs(formsDateRange.endDate));
+                      }}
+                      className="flex-1 min-w-0 rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-2 py-2"
+                    />
+                    <span className="text-sm text-gray-500">{t.dashboard.to}</span>
+                    <input
+                      type="date"
+                      aria-label={t.dashboard.dateRange}
+                      value={toInputDate(formsDateRange.endDate)}
+                      min={toInputDate(formsDateRange.startDate)}
+                      onChange={(e) => {
+                        setRangePreset('custom');
+                        applyRange(dayjs(formsDateRange.startDate), dayjs(e.target.value));
+                      }}
+                      className="flex-1 min-w-0 rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-2 py-2"
+                    />
+                  </div>
                   <input
                     type="text"
                     placeholder={t.common.search}
@@ -522,7 +603,8 @@ export default function ManagementDashboard() {
                       {paginatedForms.length === 0 && !isLoading && (
                         <tr>
                           <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
-                            <div className="py-8">
+                            {/* במובייל הטבלה רחבה מהמסך - ההודעה נצמדת לתחילת השורה כדי שתיראה במלואה */}
+                            <div className={`py-8 whitespace-normal sticky ${isRTL ? 'right-0' : 'left-0'} max-w-[80vw] sm:max-w-none sm:static`}>
                               {filteredForms.length === 0 ? t.dashboard.noFormsFound : t.common.noResults || 'No results on this page'}
                             </div>
                           </td>

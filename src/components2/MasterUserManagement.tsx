@@ -5,6 +5,7 @@ import { useInspectionStore } from '../store/inspectionStore';
 import { useTranslation } from '../i18n/useTranslations';
 import LanguageToggle from './shared/LanguageToggle';
 import UnitSelector from './shared/UnitSelector';
+import NavMenu from './shared/NavMenu';
 import {
   Users,
   UserPlus,
@@ -221,15 +222,15 @@ export default function MasterUserManagement() {
     <div className={`min-h-screen bg-gray-50 ${isRTL ? 'rtl' : 'ltr'}`}>
       {/* Header */}
       <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               className={`flex items-center ${
                 isRTL ? 'space-x-reverse' : ''
               } space-x-3`}
             >
               <Shield className="w-8 h-8 text-blue-600" />
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
                 {t?.master?.userManagementTitle || 'Master · ניהול משתמשים'}
               </h1>
             </div>
@@ -240,6 +241,7 @@ export default function MasterUserManagement() {
             >
               <LanguageToggle />
               <UnitSelector />
+              <NavMenu />
             </div>
           </div>
         </div>

@@ -80,6 +80,8 @@ export interface InspectionState {
   loadForms: () => Promise<void>;
   loadMoreForms: () => Promise<void>;
   resetFormsDateRange: () => void;
+  /** בחירת טווח תאריכים לטפסים בדשבורד, וטעינה מחדש */
+  setFormsDateRange: (startDate: Date, endDate: Date) => Promise<void>;
 
   updateDeviceInForm: (formId: string, device: any) => Promise<void>;
   uninspectDeviceInForm: (formId: string, deviceId: string) => Promise<void>;

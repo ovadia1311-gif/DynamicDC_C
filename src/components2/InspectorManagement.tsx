@@ -153,11 +153,11 @@ export default function InspectorManagement() {
     <div className={`min-h-screen bg-gray-50 ${isRTL ? 'rtl' : 'ltr'}`}>
       {/* Header */}
       <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center space-x-3">
               <Users className="w-8 h-8 text-blue-600" />
-              <h1 className="text-2xl font-bold text-gray-900">{t.inspectorManagement.title}</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">{t.inspectorManagement.title}</h1>
             </div>
             <div className="flex items-center space-x-3">
               <LanguageToggle />
@@ -250,9 +250,9 @@ export default function InspectorManagement() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="bg-white rounded-lg shadow">
-          <div className="p-6 border-b border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-3">
+          <div className="p-4 sm:p-6 border-b border-gray-200">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => setShowAddDialog(true)}
                   className={`inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${isRTL ? 'space-x-reverse' : ''} space-x-2`}
@@ -265,12 +265,12 @@ export default function InspectorManagement() {
                   placeholder={t.common.search}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className={`rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-3 py-2 ${isRTL ? 'text-right' : 'text-left'}`}
+                  className={`min-w-0 flex-1 sm:flex-none rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-3 py-2 ${isRTL ? 'text-right' : 'text-left'}`}
                 />
               </div>
 
-              <div className="flex items-center space-x-2">
-                <span className={`text-sm text-gray-600 ${isRTL ? 'text-right' : 'text-left'}`}>
+              <div className="flex items-center gap-2">
+                <span className={`text-sm text-gray-600 whitespace-nowrap ${isRTL ? 'text-right' : 'text-left'}`}>
                   {t.common.itemsPerPage || 'Items per page'}:
                 </span>
                 <select
