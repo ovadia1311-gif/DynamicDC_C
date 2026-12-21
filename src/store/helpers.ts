@@ -293,3 +293,13 @@ export function emptyScopedData() {
     managedUsers: [] as ManagedUser[],
   };
 }
+
+/** מחזיר את הודעת השגיאה (אם יש) מתוך שגיאה שנתפסה ב-catch */
+export function errorMessage(error: unknown): string | undefined {
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const message = (error as { message?: unknown }).message;
+    return typeof message === 'string' ? message : undefined;
+  }
+
+  return undefined;
+}

@@ -1,4 +1,4 @@
-import { normalizeRole, readLocalUser, readSelectedUnitId, writeSelectedUnitId, emptyScopedData } from './helpers';
+import { normalizeRole, readLocalUser, readSelectedUnitId, writeSelectedUnitId, emptyScopedData, errorMessage } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 /**
@@ -201,10 +201,10 @@ export const createSessionSlice = (
         await get().loadManagedUsers({
           unitId: String(unitId),
         });
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to reload data after unit change',
         });
       } finally {
@@ -345,11 +345,11 @@ export const createSessionSlice = (
             unitId: effectiveUnitId,
           });
         }
-      } catch (error: any) {
+      } catch (error) {
         set({
           ...emptyScopedData(),
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to initialize application',
         });
       } finally {

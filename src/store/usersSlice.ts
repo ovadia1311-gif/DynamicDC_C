@@ -1,6 +1,6 @@
 import { api } from '../config/api';
 import { API } from './apiPaths';
-import { normalizeRole, parseMaybeStringJson, normalizeIsValid, mapManagedUser } from './helpers';
+import { normalizeRole, parseMaybeStringJson, normalizeIsValid, mapManagedUser, errorMessage } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 export type UsersSliceKeys =
@@ -101,11 +101,11 @@ export const createUsersSlice = (
         set({
           managedUsers: users,
         });
-      } catch (error: any) {
+      } catch (error) {
         set({
           managedUsers: [],
           usersError:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to load users',
         });
       } finally {
@@ -279,7 +279,7 @@ export const createUsersSlice = (
           unitId:
             get().getEffectiveUnitId(),
         });
-      } catch (error: any) {
+      } catch (error) {
         console.error(
           'addManagedUser error',
           error
@@ -287,7 +287,7 @@ export const createUsersSlice = (
 
         set({
           usersError:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to add user',
         });
       } finally {
@@ -374,7 +374,7 @@ export const createUsersSlice = (
           unitId:
             get().getEffectiveUnitId(),
         });
-      } catch (error: any) {
+      } catch (error) {
         console.error(
           'updateManagedUser error',
           error
@@ -382,7 +382,7 @@ export const createUsersSlice = (
 
         set({
           usersError:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to update user',
         });
       } finally {
@@ -428,7 +428,7 @@ export const createUsersSlice = (
                 user.id !== id
             ),
         }));
-      } catch (error: any) {
+      } catch (error) {
         console.error(
           'deleteManagedUser error',
           error
@@ -436,7 +436,7 @@ export const createUsersSlice = (
 
         set({
           usersError:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to delete user',
         });
       } finally {

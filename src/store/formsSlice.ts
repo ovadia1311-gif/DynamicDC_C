@@ -1,7 +1,7 @@
 import { api } from '../config/api';
 import type { InspectionForm } from '../types/inspection';
 import { API } from './apiPaths';
-import { belongsToUnit } from './helpers';
+import { belongsToUnit, errorMessage } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 export type FormsSliceKeys =
@@ -53,10 +53,10 @@ export const createFormsSlice = (
         }
 
         await get().loadForms();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to add form',
         });
       } finally {
@@ -85,10 +85,10 @@ export const createFormsSlice = (
         );
 
         await get().loadForms();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to update form',
         });
       } finally {
@@ -116,10 +116,10 @@ export const createFormsSlice = (
         );
 
         await get().loadForms();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to delete form',
         });
       } finally {
@@ -184,11 +184,11 @@ export const createFormsSlice = (
           hasMoreForms:
             rawForms.length === 50,
         });
-      } catch (error: any) {
+      } catch (error) {
         set({
           forms: [],
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to load forms',
         });
       } finally {
@@ -291,10 +291,10 @@ export const createFormsSlice = (
           hasMoreForms:
             rawForms.length === 50,
         });
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to load more forms',
         });
       } finally {
@@ -349,10 +349,10 @@ export const createFormsSlice = (
         );
 
         await get().loadForms();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to update device in form',
         });
       } finally {
@@ -402,10 +402,10 @@ export const createFormsSlice = (
             },
           });
         }
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to uninspect device',
         });
       } finally {

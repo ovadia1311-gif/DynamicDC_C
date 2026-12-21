@@ -1,7 +1,7 @@
 import { api } from '../config/api';
 import type { Inspector, InspectorRole } from '../types/inspection';
 import { API } from './apiPaths';
-import { belongsToUnit } from './helpers';
+import { belongsToUnit, errorMessage } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 export type InspectorsSliceKeys =
@@ -98,11 +98,11 @@ export const createInspectorsSlice = (
         set({
           inspectors,
         });
-      } catch (error: any) {
+      } catch (error) {
         set({
           inspectors: [],
           inspectorsError:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to load inspectors',
         });
       } finally {
@@ -142,10 +142,10 @@ export const createInspectorsSlice = (
         );
 
         await get().loadInspectors();
-      } catch (error: any) {
+      } catch (error) {
         set({
           inspectorsError:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to add inspector',
         });
       } finally {
@@ -184,10 +184,10 @@ export const createInspectorsSlice = (
         );
 
         await get().loadInspectors();
-      } catch (error: any) {
+      } catch (error) {
         set({
           inspectorsError:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to update inspector',
         });
       } finally {
@@ -224,10 +224,10 @@ export const createInspectorsSlice = (
                 inspectorId
             ),
         }));
-      } catch (error: any) {
+      } catch (error) {
         set({
           inspectorsError:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to delete inspector',
         });
       } finally {

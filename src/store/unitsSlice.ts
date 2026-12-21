@@ -1,7 +1,7 @@
 import { api } from '../config/api';
 import type { Unit } from '../types/inspection';
 import { API } from './apiPaths';
-import { normalizeRole } from './helpers';
+import { normalizeRole, errorMessage } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 export type UnitsSliceKeys =
@@ -109,11 +109,11 @@ export const createUnitsSlice = (
         set({
           units,
         });
-      } catch (error: any) {
+      } catch (error) {
         set({
           units: [],
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to load units',
         });
       } finally {
@@ -140,10 +140,10 @@ export const createUnitsSlice = (
         );
 
         await get().loadUnits();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to add unit',
         });
       } finally {
@@ -172,10 +172,10 @@ export const createUnitsSlice = (
         );
 
         await get().loadUnits();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to update unit',
         });
       } finally {
@@ -207,10 +207,10 @@ export const createUnitsSlice = (
                 unit.id !== unitId
             ),
         }));
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to delete unit',
         });
       } finally {

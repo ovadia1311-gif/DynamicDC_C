@@ -1,7 +1,7 @@
 import { api } from '../config/api';
 import type { Device } from '../types/inspection';
 import { API } from './apiPaths';
-import { normalizeRole, belongsToUnit } from './helpers';
+import { normalizeRole, belongsToUnit, errorMessage } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 export type DevicesSliceKeys =
@@ -80,11 +80,11 @@ export const createDevicesSlice = (
         set({
           devices,
         });
-      } catch (error: any) {
+      } catch (error) {
         set({
           devices: [],
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to load devices',
         });
       } finally {
@@ -143,11 +143,11 @@ export const createDevicesSlice = (
         set({
           devices,
         });
-      } catch (error: any) {
+      } catch (error) {
         set({
           devices: [],
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to load devices',
         });
       } finally {
@@ -176,10 +176,10 @@ export const createDevicesSlice = (
         );
 
         await get().loadAllDevices();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to add device',
         });
       } finally {
@@ -210,10 +210,10 @@ export const createDevicesSlice = (
         );
 
         await get().loadAllDevices();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to update device',
         });
       } finally {
@@ -247,10 +247,10 @@ export const createDevicesSlice = (
                 device.id !== deviceId
             ),
         }));
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to delete device',
         });
       } finally {

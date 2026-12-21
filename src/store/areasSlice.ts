@@ -1,6 +1,7 @@
 import { api } from '../config/api';
 import type { Area } from '../types/inspection';
 import { API } from './apiPaths';
+import { errorMessage } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 export type AreasSliceKeys =
@@ -96,11 +97,11 @@ export const createAreasSlice = (
         set({
           areas,
         });
-      } catch (error: any) {
+      } catch (error) {
         set({
           areas: [],
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to load areas',
         });
       } finally {
@@ -139,10 +140,10 @@ export const createAreasSlice = (
         );
 
         await get().loadAreas();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to add area',
         });
       } finally {
@@ -185,10 +186,10 @@ export const createAreasSlice = (
         );
 
         await get().loadAreas();
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to update area',
         });
       } finally {
@@ -238,10 +239,10 @@ export const createAreasSlice = (
                 area.id !== areaId
             ),
         }));
-      } catch (error: any) {
+      } catch (error) {
         set({
           error:
-            error?.message ??
+            errorMessage(error) ??
             'Failed to delete area',
         });
       } finally {
