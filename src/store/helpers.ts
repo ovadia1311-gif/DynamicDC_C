@@ -1,3 +1,4 @@
+import { normalizeRole } from '../utils/roles';
 import type {
   InspectionForm,
   Device,
@@ -24,14 +25,7 @@ export function safeParse<T = any>(raw: string | null): T | null {
   }
 }
 
-export function normalizeRole(value: any): UserRole {
-  const role = String(value ?? 'user').trim().toLowerCase();
-
-  if (role === 'master') return 'master' as UserRole;
-  if (role === 'admin') return 'admin' as UserRole;
-
-  return 'user' as UserRole;
-}
+export { normalizeRole };
 
 export function readLocalUser(): User | null {
   const wrapper = safeParse<any>(localStorage.getItem(LS_KEY));

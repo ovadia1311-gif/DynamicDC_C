@@ -18,6 +18,8 @@ import DeviceManagement from '../components2/DeviceManagement';
 import MasterUserManagement from '../components2/MasterUserManagement';
 
 import { useInspectionStore } from '../store/inspectionStore';
+import type { UserRole } from '../types/inspection';
+import { normalizeRole } from '../utils/roles';
 
 export enum RouteNames {
   HOME = '/',
@@ -54,30 +56,7 @@ export enum RouteNames {
     '/management/master/users',
 }
 
-type AllowedRole =
-  | 'user'
-  | 'admin'
-  | 'master';
-
-function normalizeRole(
-  value: any
-): AllowedRole {
-  const role = String(
-    value ?? 'user'
-  )
-    .trim()
-    .toLowerCase();
-
-  if (role === 'master') {
-    return 'master';
-  }
-
-  if (role === 'admin') {
-    return 'admin';
-  }
-
-  return 'user';
-}
+type AllowedRole = UserRole;
 
 const PrivateRoute: React.FC<{
   path: string;
