@@ -1,4 +1,4 @@
-﻿
+
 export type Shift = 'morning' | 'afternoon' | 'evening';
 export type InspectionType = 'routine' | 'maintenance' | 'repair';
 export type BACheck = 'red' | 'yellow' | 'green';

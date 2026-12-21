@@ -1,4 +1,4 @@
-﻿
+
 export type AppConfig = {
   API_BASE: string;
 };

@@ -1,4 +1,4 @@
-﻿
+
 import React, { useEffect, useMemo, useState } from 'react';
 import { useInspectionStore } from '../store/inspectionStore';
 import { Device, BACheck } from '../types/inspection';

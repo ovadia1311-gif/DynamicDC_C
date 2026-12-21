@@ -1,4 +1,4 @@
-﻿
+
 // src/utils/authLocal.ts
 export type UserRole = 'inspector' | 'admin' | 'master' | 'viewer';
 

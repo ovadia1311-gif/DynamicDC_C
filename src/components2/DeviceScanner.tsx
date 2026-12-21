@@ -1,4 +1,4 @@
-﻿
+
 import React, { useCallback, useRef, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import Webcam from 'react-webcam';
