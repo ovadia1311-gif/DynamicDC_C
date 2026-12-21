@@ -18,13 +18,20 @@ const root = ReactDOM.createRoot(rootEl);
     initApiBase();         // קובע axios.defaults.baseURL כולל כלל IAADOM
   } catch (e) {
     console.error("Bootstrap failed:", e);
-    // אפשר להציג Splash שגיאה למשתמש אם תרצה
-  } finally {
+    // בלי config.json אין כתובת שרת ושום בקשה לא תעבוד - מציגים שגיאה ברורה במקום אפליקציה שבורה
     root.render(
-      <HashRouter>
-        <App />
-      </HashRouter>
+      <div dir="rtl" style={{ padding: 32, fontFamily: "sans-serif", textAlign: "center" }}>
+        <h2>שגיאה בטעינת הגדרות המערכת</h2>
+        <p>הקובץ config.json לא נטען. יש לפנות למנהל המערכת.</p>
+      </div>
     );
-    reportWebVitals();
+    return;
   }
+
+  root.render(
+    <HashRouter>
+      <App />
+    </HashRouter>
+  );
+  reportWebVitals();
 })();

@@ -5,7 +5,6 @@ import type {
   Inspector,
   Area,
   User,
-  UserRole,
 } from '../types/inspection';
 import type { ManagedUser } from './storeTypes';
 

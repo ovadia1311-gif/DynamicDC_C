@@ -1,6 +1,7 @@
 import { api } from '../config/api';
 import { API } from './apiPaths';
 import { normalizeRole, readLocalUser, writeLocalUser, clearLocalUser, readSelectedUnitId, writeSelectedUnitId, parseMaybeStringJson, normalizeIsValid, userFromAdPayload, emptyScopedData } from './helpers';
+import { resetInitCache } from './sessionSlice';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 export type AuthSliceKeys =
@@ -51,6 +52,8 @@ export const createAuthSlice = (
       usernameOrEmail,
       password
     ) => {
+      resetInitCache();
+
       const response = await api.post(
         API.auth.adLogin,
         {
@@ -118,6 +121,8 @@ export const createAuthSlice = (
       name,
       unitId
     ) => {
+      resetInitCache();
+
       const response = await api.post(
         API.auth.adLogin,
         {
@@ -167,6 +172,8 @@ export const createAuthSlice = (
     },
 
     signOut: async () => {
+      resetInitCache();
+
       clearLocalUser();
       writeSelectedUnitId(null);
 

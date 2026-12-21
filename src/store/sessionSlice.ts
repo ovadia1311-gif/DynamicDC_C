@@ -1,6 +1,22 @@
 import { normalizeRole, readLocalUser, readSelectedUnitId, writeSelectedUnitId, emptyScopedData } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
+/**
+ * מניעת טעינה כפולה של initializeApp:
+ * כמה מסכים קוראים לו ב-mount, ו-Login קורא לו ומיד מעביר ל-Dashboard שקורא שוב.
+ * קריאות שמגיעות בזמן שטעינה רצה, או תוך INIT_FRESH_MS לאותו משתמש+יחידה, לא טוענות מחדש.
+ */
+const INIT_FRESH_MS = 30_000;
+let initInFlight: Promise<void> | null = null;
+let lastInitKey: string | null = null;
+let lastInitAt = 0;
+
+/** נקרא בהתחברות/התנתקות/החלפת יחידה, כדי שהטעינה הבאה תתבצע במלואה */
+export function resetInitCache() {
+  lastInitKey = null;
+  lastInitAt = 0;
+}
+
 export type SessionSliceKeys =
   | 'getCurrentUser'
   | 'isAdmin'
@@ -109,6 +125,8 @@ export const createSessionSlice = (
      * כדי שלא יוצגו לרגע נתונים מהיחידה הקודמת.
      */
     selectUnitAndReload: async (unitId) => {
+      resetInitCache();
+
       const user = get().getCurrentUser();
 
       if (
@@ -207,6 +225,27 @@ export const createSessionSlice = (
      * אחרת נבחרת היחידה הראשונה.
      */
     initializeApp: async () => {
+      const user = get().getCurrentUser();
+      const key = user
+        ? [user.id, normalizeRole(user.role), readSelectedUnitId() ?? ''].join('|')
+        : null;
+
+      // טעינה כבר רצה (למשל Login ואחריו Dashboard) - מחכים לה ולא מתחילים שוב
+      if (initInFlight) {
+        return initInFlight;
+      }
+
+      // אותו משתמש ואותה יחידה נטענו ממש עכשיו - אין צורך לטעון שוב
+      if (
+        key &&
+        key === lastInitKey &&
+        Date.now() - lastInitAt < INIT_FRESH_MS
+      ) {
+        return;
+      }
+
+      initInFlight = (async () => {
+
       set({
         isLoading: true,
         error: null,
@@ -317,6 +356,24 @@ export const createSessionSlice = (
         set({
           isLoading: false,
         });
+      }
+      })();
+
+      try {
+        await initInFlight;
+      } finally {
+        initInFlight = null;
+      }
+
+      // המפתח מחושב שוב אחרי הטעינה, כי אצל MASTER היחידה הנבחרת נקבעת בתוכה
+      const loadedUser = get().currentUser;
+      if (key && loadedUser && !get().error) {
+        lastInitKey = [
+          loadedUser.id,
+          normalizeRole(loadedUser.role),
+          readSelectedUnitId() ?? '',
+        ].join('|');
+        lastInitAt = Date.now();
       }
     },
 });

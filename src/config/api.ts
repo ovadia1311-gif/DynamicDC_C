@@ -62,6 +62,13 @@ function applyIaadomSuffixIfNeeded(url: string): string {
   }
 }
 
+/** פעולה שתופעל כשהשרת מחזיר 401 (נרשמת ב-App, כדי שלא יהיה import מעגלי עם ה-store) */
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler;
+}
+
 /**
  * אחרי שטענו קונפיג – נקבע את ה-baseURL ל-axios לפי הכללים שלנו.
  */
@@ -91,9 +98,13 @@ export function initApiBase(): void {
     (res) => res,
     (error) => {
       const status = error?.response?.status;
-      if (status === 401) {
-        // לא נזרוק מיד redirect – נשאיר לקומפוננטה להחליט, כדי להימנע מלופ
-        // אפשר להחזיר את השגיאה כרגיל:
+      const url = String(error?.config?.url ?? '').toLowerCase();
+      const isLoginRequest = url.endsWith('/auth') || url === 'auth';
+
+      // 401 על בקשה רגילה (לא על ניסיון התחברות) = הסשן לא תקף -> התנתקות ומעבר ללוגין.
+      // בקשת התחברות שנכשלה נשארת אצל מסך הלוגין, כדי שלא ייווצר לופ.
+      if (status === 401 && !isLoginRequest && onUnauthorized) {
+        onUnauthorized();
       }
       return Promise.reject(error);
     }
