@@ -190,7 +190,7 @@ export default function UnitAreaManagement() {
     // }, [activeTab]);
 
     const handleNewForm = () => {
-        navigate.push('/new-form');
+        navigate.push('/forms');
         setIsMenuOpen(false);
     };
 

@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Settings,
   LogOut,
+  FileStack,
 } from 'lucide-react';
 import { useInspectionStore } from '../../store/inspectionStore';
 import { useTranslation } from '../../i18n/useTranslations';
@@ -64,7 +65,7 @@ export default function NavMenu() {
                 </button>
               </div>
 
-              <button onClick={() => go('/new-form')} className={`${itemClass} text-blue-600 bg-blue-50 hover:bg-blue-100`}>
+              <button onClick={() => go('/forms')} className={`${itemClass} text-blue-600 bg-blue-50 hover:bg-blue-100`}>
                 <FilePlus className="w-6 h-6 flex-shrink-0" />
                 <span className="font-medium">{t.dashboard.newForm}</span>
               </button>
@@ -73,6 +74,13 @@ export default function NavMenu() {
                 <button onClick={() => go('/management-dashboard/inspectors')} className={`${itemClass} text-purple-600 bg-purple-50 hover:bg-purple-100`}>
                   <Users className="w-6 h-6 flex-shrink-0" />
                   <span className="font-medium">{t.dashboard.manageInspectors}</span>
+                </button>
+              )}
+
+              {(isAdmin() || isMaster()) && (
+                <button onClick={() => go('/management/form-types')} className={`${itemClass} text-indigo-600 bg-indigo-50 hover:bg-indigo-100`}>
+                  <FileStack className="w-6 h-6 flex-shrink-0" />
+                  <span className="font-medium">{t.formTypes.manageTitle}</span>
                 </button>
               )}
 

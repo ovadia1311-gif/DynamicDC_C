@@ -15,6 +15,8 @@ import ManagementDashboard from '../components2/ManagementDashboard';
 import InspectorManagement from '../components2/InspectorManagement';
 import UnitAreaManagement from '../components2/UnitAreaManagement';
 import MasterUserManagement from '../components2/MasterUserManagement';
+import FormPicker from '../components2/FormPicker';
+import FormTypeManagement from '../components2/FormTypeManagement';
 
 import { useInspectionStore } from '../store/inspectionStore';
 import type { UserRole } from '../types/inspection';
@@ -24,6 +26,8 @@ export enum RouteNames {
   HOME = '/',
   LOGIN = '/login',
   NEW_FORM = '/new-form',
+  FORM_PICKER = '/forms',
+  FORM_TYPES_MANAGEMENT = '/management/form-types',
 
   INSPECTORS =
     '/management-dashboard/inspectors',
@@ -241,6 +245,20 @@ export const AppRouter: React.FC =
         >
           <MasterUserManagement />
         </RoleRoute>
+
+        {/* ניהול טפסים: MASTER - כל הטפסים, ADMIN - ליחידה שלו */}
+        <RoleRoute
+          exact
+          path={RouteNames.FORM_TYPES_MANAGEMENT}
+          allowedRoles={['admin', 'master']}
+        >
+          <FormTypeManagement />
+        </RoleRoute>
+
+        {/* מסך בחירת טופס - נקודת הכניסה של הבודק */}
+        <PrivateRoute exact path={RouteNames.FORM_PICKER}>
+          <FormPicker />
+        </PrivateRoute>
 
         <PrivateRoute
           exact

@@ -11,7 +11,8 @@ import {
   ClipboardList, Filter, Trash2, LayoutGrid, Settings, Menu, X, LogOut,
   CheckCircle2, Clock, PlayCircle, AlertTriangle, FilePlus, Users, Building2,
   ChevronLeft, ChevronRight,
-  Shield
+  Shield,
+  FileStack,
 } from 'lucide-react';
 
 type View = 'forms' | 'devices' | 'users';
@@ -174,7 +175,7 @@ export default function ManagementDashboard() {
   };
 
   const handleNewForm = () => {
-    navigate.push('/new-form');
+    navigate.push('/forms');
     setIsMenuOpen(false);
   };
 
@@ -308,6 +309,15 @@ export default function ManagementDashboard() {
                 >
                   <Users className="w-6 h-6 flex-shrink-0" />
                   <span className="font-medium">{t.dashboard.manageInspectors}</span>
+                </button>
+              )}
+              {(isAdmin() || isMaster()) && (
+                <button
+                  onClick={() => { setIsMenuOpen(false); navigate.push('/management/form-types'); }}
+                  className={`w-full flex items-center ${isRTL ? 'space-x-reverse' : ''} space-x-3 px-4 py-4 rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors duration-200`}
+                >
+                  <FileStack className="w-6 h-6 flex-shrink-0" />
+                  <span className="font-medium">{t.formTypes.manageTitle}</span>
                 </button>
               )}
               {isMaster() && (

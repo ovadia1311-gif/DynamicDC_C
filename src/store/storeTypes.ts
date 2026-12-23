@@ -7,6 +7,8 @@ import type {
   Area,
   User,
   DeviceHistory,
+  FormType,
+  FormTypeSettings,
 } from '../types/inspection';
 
 /** ---------------- ManagedUser ---------------- */
@@ -96,6 +98,20 @@ export interface InspectionState {
   /** "מחיקה" = העברה ללא פעיל (המכשיר וההיסטוריה שלו נשמרים) */
   deleteDevice: (deviceId: string) => Promise<void>;
   setDeviceActive: (deviceId: string, isActive: boolean) => Promise<void>;
+
+  /* ---------------- Form types ---------------- */
+  /** הטפסים שמופיעים ביחידה הפעילה (רק כאלה שיש להם קוד ב-forms/registry) */
+  formTypes: FormType[];
+  /** false = התשתית עוד לא הופעלה בשרת (סקריפט 004) ומוצג רק הטופס הקיים */
+  formTypesFromServer: boolean;
+  formTypesLoaded: boolean;
+  /** כל הטפסים - למסך ניהול טפסים */
+  allFormTypes: FormType[];
+  loadFormTypes: () => Promise<void>;
+  loadAllFormTypes: () => Promise<void>;
+  updateFormTypeSettings: (id: string, settings: FormTypeSettings) => Promise<void>;
+  addFormTypeToUnit: (id: string, unitId: string, requireShareable: boolean) => Promise<void>;
+  removeFormTypeFromUnit: (id: string, unitId: string) => Promise<void>;
   getDeviceHistory: (deviceId: string) => Promise<DeviceHistory>;
   checkDeviceNumberExists: (
     deviceNumber: string,

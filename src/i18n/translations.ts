@@ -314,6 +314,36 @@ export interface Translations {
     yellow: string;
     green: string;
   };
+  // Form types
+  formTypes: {
+    manageTitle: string;
+    pickTitle: string;
+    pickSubtitle: string;
+    continueOpen: string;
+    deviceInspection: string;
+    dashboard: string;
+    noForms: string;
+    notInstalled: string;
+    ownerUnit: string;
+    noOwner: string;
+    shareable: string;
+    shareableHint: string;
+    forAllUnits: string;
+    active: string;
+    name: string;
+    sharedUnits: string;
+    addUnit: string;
+    none: string;
+    myUnitForms: string;
+    availableToAdd: string;
+    addToMyUnit: string;
+    removeFromMyUnit: string;
+    viaAll: string;
+    viaOwner: string;
+    viaShared: string;
+    saveFailed: string;
+    noneAvailable: string;
+  };
 
   // Status
   status: {
@@ -704,6 +734,36 @@ export const translations: Record<'en' | 'he', Translations> = {
       green: 'Green',
     },
 
+    formTypes: {
+      manageTitle: 'Form management',
+      pickTitle: 'Choose a form',
+      pickSubtitle: 'Choose the form you want to fill',
+      continueOpen: 'You have an open inspection',
+      deviceInspection: 'Device inspection',
+      dashboard: 'Dashboard',
+      noForms: 'No forms are available for this unit',
+      notInstalled: 'The forms infrastructure is not enabled in the DB yet (script 004). Only the existing form is shown.',
+      ownerUnit: 'Owner unit',
+      noOwner: 'System form (no owner)',
+      shareable: 'Open for sharing',
+      shareableHint: 'Unit admins can add this form to their unit',
+      forAllUnits: 'Available to all units',
+      active: 'Active',
+      name: 'Form name',
+      sharedUnits: 'Shared units',
+      addUnit: 'Add unit',
+      none: 'None',
+      myUnitForms: 'Forms in my unit',
+      availableToAdd: 'Forms open for sharing',
+      addToMyUnit: 'Add to my unit',
+      removeFromMyUnit: 'Remove from my unit',
+      viaAll: 'Available to all units',
+      viaOwner: 'Owned by unit',
+      viaShared: 'Shared with unit',
+      saveFailed: 'Save failed',
+      noneAvailable: 'No more forms are open for sharing',
+    },
+
     status: {
       completed: 'Completed',
       incomplete: 'Incomplete',
@@ -1060,6 +1120,36 @@ export const translations: Record<'en' | 'he', Translations> = {
       red: 'אדום',
       yellow: 'צהוב',
       green: 'ירוק',
+    },
+
+    formTypes: {
+      manageTitle: 'ניהול טפסים',
+      pickTitle: 'בחר טופס',
+      pickSubtitle: 'בחר את הטופס שברצונך למלא',
+      continueOpen: 'יש לך בדיקה פתוחה',
+      deviceInspection: 'בדיקת מכשירים',
+      dashboard: 'דשבורד',
+      noForms: 'אין טפסים זמינים ליחידה זו',
+      notInstalled: 'תשתית הטפסים עוד לא הופעלה ב-DB (סקריפט 004). כרגע מוצג רק הטופס הקיים.',
+      ownerUnit: 'יחידת בעלים',
+      noOwner: 'טופס מערכת (ללא בעלים)',
+      shareable: 'פתוח לשיתוף',
+      shareableHint: 'מנהלי יחידות יכולים לצרף את הטופס ליחידה שלהם',
+      forAllUnits: 'זמין לכל היחידות',
+      active: 'פעיל',
+      name: 'שם הטופס',
+      sharedUnits: 'יחידות משותפות',
+      addUnit: 'הוסף יחידה',
+      none: 'אין',
+      myUnitForms: 'הטפסים ביחידה שלי',
+      availableToAdd: 'טפסים פתוחים לשיתוף',
+      addToMyUnit: 'הוסף ליחידה שלי',
+      removeFromMyUnit: 'הסר מהיחידה שלי',
+      viaAll: 'זמין לכל היחידות',
+      viaOwner: 'שייך ליחידה',
+      viaShared: 'משותף ליחידה',
+      saveFailed: 'השמירה נכשלה',
+      noneAvailable: 'אין טפסים נוספים פתוחים לשיתוף',
     },
 
     status: {

@@ -38,7 +38,7 @@ export default function Login() {
       const u = getCurrentUser();
 
       if (u) {
-        if (u?.role?.trimEnd() === "inspector") navigate.push("/new-form");
+        if (u?.role?.trimEnd() === "inspector") navigate.push("/forms");
         else navigate.push("/management-dashboard");
       }
     })();
@@ -65,7 +65,7 @@ export default function Login() {
     try {
       await signIn(email, password);
       const u = useInspectionStore.getState().getCurrentUser();
-      if (u?.role?.trimEnd() === "inspector") navigate.push("/new-form");
+      if (u?.role?.trimEnd() === "inspector") navigate.push("/forms");
       else navigate.push("/management-dashboard");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Invalid username or password";
@@ -84,7 +84,7 @@ export default function Login() {
     try {
       await signUp(email, password, name, unitId);
       const u = useInspectionStore.getState().getCurrentUser();
-      if (u?.role.trimEnd() === 'inspector') navigate.push("/new-form");
+      if (u?.role.trimEnd() === 'inspector') navigate.push("/forms");
       else navigate.push("/management-dashboard");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Registration failed";

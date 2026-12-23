@@ -113,7 +113,7 @@ export default function InspectorManagement() {
   };
 
   const handleNewForm = () => {
-    navigate.push('/new-form');
+    navigate.push('/forms');
     setIsMenuOpen(false);
   };
 

@@ -9,6 +9,7 @@ import { createUnitsSlice } from './unitsSlice';
 import { createAreasSlice } from './areasSlice';
 import { createAuthSlice } from './authSlice';
 import { createUsersSlice } from './usersSlice';
+import { createFormTypesSlice } from './formTypesSlice';
 
 export type { ManagedUser, InspectionState } from './storeTypes';
 
@@ -69,5 +70,6 @@ export const useInspectionStore = create<InspectionState>(
     ...createAreasSlice(set, get),
     ...createAuthSlice(set, get),
     ...createUsersSlice(set, get),
+    ...createFormTypesSlice(set, get),
   })
 );

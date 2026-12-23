@@ -9,6 +9,10 @@ export const API = {
     `Form/forms/${formId}/devices/${deviceId}`,
 
   devices: 'Device/devices',
+  formTypesForUnit: (unitId: string) => `FormType/for-unit/${unitId}`,
+  formTypesAll: 'FormType/all',
+  formTypeById: (id: string) => `FormType/${id}`,
+  formTypeUnit: (id: string, unitId: string) => `FormType/${id}/units/${unitId}`,
   deviceById: (id: string) => `Device/devices/${id}`,
   deviceActive: (id: string) => `Device/devices/${id}/active`,
   deviceHistory: (id: string) => `Device/devices/${id}/history`,

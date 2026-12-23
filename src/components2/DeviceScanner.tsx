@@ -133,7 +133,7 @@ export default function DeviceScanner() {
   // אין טופס פעיל (ולא מחכים לשחזור אחרי רענון) - חוזרים לפתיחת טופס במקום מסך לבן
   useEffect(() => {
     if (!currentForm && !isRestoringForm) {
-      navigate.replace('/new-form');
+      navigate.replace('/forms');
     }
   }, [currentForm, isRestoringForm, navigate]);
 

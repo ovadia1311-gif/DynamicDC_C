@@ -78,6 +78,38 @@ export interface DeviceHistoryInspection {
   formAreaName: string | null;
 }
 
+/** סוג טופס (FormTypes ב-DB) */
+export interface FormTypeSharedUnit {
+  unitId: string;
+  unitName: string;
+  addedBy?: string | null;
+  addedAt?: string | null;
+}
+
+export interface FormType {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  ownerUnitId?: string | null;
+  ownerUnitName?: string | null;
+  isShareable: boolean;
+  isForAllUnits: boolean;
+  isActive?: boolean;
+  sortOrder: number;
+  /** איך הטופס זמין ביחידה: לכל היחידות / היחידה הבעלים / משותף */
+  accessType?: 'all' | 'owner' | 'shared';
+  sharedUnits?: FormTypeSharedUnit[];
+}
+
+export interface FormTypeSettings {
+  name: string;
+  ownerUnitId: string | null;
+  isShareable: boolean;
+  isForAllUnits: boolean;
+  isActive: boolean;
+}
+
 export interface DeviceHistory {
   device: {
     id: string;
