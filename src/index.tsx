@@ -17,15 +17,8 @@ const root = ReactDOM.createRoot(rootEl);
     await loadAppConfig(); // קורא public/config.json
     initApiBase();         // קובע axios.defaults.baseURL כולל כלל IAADOM
   } catch (e) {
-    console.error("Bootstrap failed:", e);
-    // בלי config.json אין כתובת שרת ושום בקשה לא תעבוד - מציגים שגיאה ברורה במקום אפליקציה שבורה
-    root.render(
-      <div dir="rtl" style={{ padding: 32, fontFamily: "sans-serif", textAlign: "center" }}>
-        <h2>שגיאה בטעינת הגדרות המערכת</h2>
-        <p>הקובץ config.json לא נטען. יש לפנות למנהל המערכת.</p>
-      </div>
-    );
-    return;
+    // כמו מההתחלה: לא עוצרים את האפליקציה, רק רושמים שגיאה ב-Console (F12)
+    console.error("Bootstrap failed - config.json was not loaded:", e);
   }
 
   root.render(

@@ -22,10 +22,28 @@ export const api = axios.create({
  */
 export async function loadAppConfig(): Promise<void> {
   if (appConfig) return;
-  // שים לב: הנתיב יחסי ל-public root
-  const res = await fetch("/config.json", { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to load /config.json");
-  appConfig = (await res.json()) as AppConfig;
+
+  // קודם יחסית לכתובת הדף (מתאים גם כשהאתר יושב בתת-תיקייה בשרת),
+  // ואז מהשורש של האתר - כמו שהיה מההתחלה.
+  const candidates = Array.from(
+    new Set([
+      new URL("config.json", document.baseURI).href,
+      new URL("/config.json", window.location.origin).href,
+    ])
+  );
+
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) continue;
+      appConfig = (await res.json()) as AppConfig;
+      return;
+    } catch {
+      // ננסה את הנתיב הבא
+    }
+  }
+
+  throw new Error("Failed to load config.json (tried: " + candidates.join(", ") + ")");
 }
 
 /**
