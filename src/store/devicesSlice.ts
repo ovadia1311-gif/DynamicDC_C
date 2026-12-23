@@ -4,13 +4,19 @@ import { API } from './apiPaths';
 import { normalizeRole, belongsToUnit, errorMessage } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
+/** שם המשתמש שמבצע את השינוי, לרישום בהיסטוריה */
+const currentUserLabel = (user: { name?: string; email?: string } | null | undefined) =>
+  user?.name || user?.email || null;
+
 export type DevicesSliceKeys =
   | 'loadDevices'
   | 'loadDevicesByArea'
   | 'loadAllDevices'
   | 'addDevice'
   | 'updateDevice'
-  | 'deleteDevice'
+  | 'deleteDevice'
+  | 'setDeviceActive'
+  | 'getDeviceHistory'
   | 'checkDeviceNumberExists';
 
 export const createDevicesSlice = (
@@ -19,7 +25,7 @@ export const createDevicesSlice = (
 ): Pick<InspectionState, DevicesSliceKeys> => ({
     /** ---------------- Devices ---------------- */
 
-    loadDevices: async (areaId) => {
+    loadDevices: async (areaId, options) => {
       set({
         isLoading: true,
         error: null,
@@ -60,6 +66,7 @@ export const createDevicesSlice = (
             params: {
               areaId,
               unitId,
+              ...(options?.includeInactive ? { includeInactive: true } : {}),
             },
           }
         );
@@ -95,12 +102,13 @@ export const createDevicesSlice = (
     },
 
     loadDevicesByArea: async (
-      areaId
+      areaId,
+      options
     ) => {
-      await get().loadDevices(areaId);
+      await get().loadDevices(areaId, options);
     },
 
-    loadAllDevices: async () => {
+    loadAllDevices: async (options) => {
       set({
         isLoading: true,
         error: null,
@@ -123,6 +131,7 @@ export const createDevicesSlice = (
           {
             params: {
               unitId,
+              ...(options?.includeInactive ? { includeInactive: true } : {}),
             },
           }
         );
@@ -206,7 +215,11 @@ export const createDevicesSlice = (
           API.deviceById(
             (device as any).id
           ),
-          device
+          {
+            ...device,
+            // מי ביצע את השינוי - נרשם בהיסטוריית המכשיר
+            changedBy: currentUserLabel(get().getCurrentUser()),
+          }
         );
 
         await get().loadAllDevices();
@@ -236,8 +249,14 @@ export const createDevicesSlice = (
           );
         }
 
+        // בשרת: העברה ללא פעיל (המכשיר וההיסטוריה שלו נשמרים)
         await api.delete(
-          API.deviceById(deviceId)
+          API.deviceById(deviceId),
+          {
+            params: {
+              changedBy: currentUserLabel(get().getCurrentUser()),
+            },
+          }
         );
 
         set((state) => ({
@@ -258,6 +277,46 @@ export const createDevicesSlice = (
           isLoading: false,
         });
       }
+    },
+
+    setDeviceActive: async (deviceId, isActive) => {
+      set({
+        isLoading: true,
+        error: null,
+      });
+
+      try {
+        await api.put(API.deviceActive(deviceId), {
+          isActive,
+          changedBy: currentUserLabel(get().getCurrentUser()),
+        });
+
+        set((state) => ({
+          devices: state.devices.map((device) =>
+            device.id === deviceId ? { ...device, isActive } : device
+          ),
+        }));
+      } catch (error) {
+        set({
+          error:
+            errorMessage(error) ??
+            'Failed to update device status',
+        });
+        throw error;
+      } finally {
+        set({
+          isLoading: false,
+        });
+      }
+    },
+
+    getDeviceHistory: async (deviceId) => {
+      const { data } = await api.get(API.deviceHistory(deviceId));
+      return {
+        device: data?.device,
+        changes: Array.isArray(data?.changes) ? data.changes : [],
+        inspections: Array.isArray(data?.inspections) ? data.inspections : [],
+      };
     },
 
     checkDeviceNumberExists: async (

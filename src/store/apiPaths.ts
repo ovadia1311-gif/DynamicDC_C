@@ -10,6 +10,8 @@ export const API = {
 
   devices: 'Device/devices',
   deviceById: (id: string) => `Device/devices/${id}`,
+  deviceActive: (id: string) => `Device/devices/${id}/active`,
+  deviceHistory: (id: string) => `Device/devices/${id}/history`,
   deviceCheckNumber: 'Device/devices/check-device-number',
 
   inspectors: 'Inspector/inspectors',

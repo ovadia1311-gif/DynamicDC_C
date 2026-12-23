@@ -3,7 +3,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useInspectionStore } from '../store/inspectionStore';
 import { Device, BACheck } from '../types/inspection';
 import { useTranslation } from '../i18n/useTranslations';
-import { Plus, X, Pencil, Trash2, Save, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, X, Pencil, Trash2, Save, AlertCircle, ChevronLeft, ChevronRight, History, RotateCcw } from 'lucide-react';
+import DeviceHistoryDialog from './DeviceHistoryDialog';
 
 export default function DeviceManagement() {
   const { t, isRTL } = useTranslation();
@@ -13,7 +14,6 @@ export default function DeviceManagement() {
     devices,
     areas,
     currentUser,
-    selectedUnitId,
 
     // actions
     loadAreas,
@@ -22,6 +22,7 @@ export default function DeviceManagement() {
     addDevice,
     updateDevice,
     deleteDevice,
+    setDeviceActive,
     checkDeviceNumberExists,
 
     // state
@@ -39,6 +40,11 @@ export default function DeviceManagement() {
   // UI states
   const [editingDevice, setEditingDevice] = useState<Device | null>(null);
   const [deviceToDelete, setDeviceToDelete] = useState<string | null>(null);
+  // מכשירים לא פעילים מוצגים רק לפי בחירה
+  const [showInactive, setShowInactive] = useState(false);
+  const deviceLoadOptions = { includeInactive: showInactive };
+  // מכשיר שההיסטוריה שלו פתוחה
+  const [historyDevice, setHistoryDevice] = useState<Device | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -84,7 +90,7 @@ export default function DeviceManagement() {
       } else {
         // אין אזורים ביחידה - מציגים את כל המכשירים שלה
         setSelectedAreaId('');
-        await loadAllDevices();
+        await loadAllDevices(deviceLoadOptions);
       }
     })();
 
@@ -97,10 +103,10 @@ export default function DeviceManagement() {
   /** כשהמשתמש בוחר אזור — נטען מכשירים עבורו */
   useEffect(() => {
     if (!selectedAreaId) return;
-    loadDevicesByArea(selectedAreaId);
+    loadDevicesByArea(selectedAreaId, deviceLoadOptions);
     setCurrentPage(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedAreaId]);
+  }, [selectedAreaId, showInactive]);
 
   /** אזורים רלוונטיים למשתמש */
   const userAreas = useMemo(() => {
@@ -186,7 +192,7 @@ export default function DeviceManagement() {
       setValidationError(null);
       // רענון קל אחרי עדכון — מושג דרך store.updateDevice->loadAllDevices,
       // אבל כדי להישאר מדויק לאזור הנבחר:
-      await loadDevicesByArea(selectedAreaId);
+      await loadDevicesByArea(selectedAreaId, deviceLoadOptions);
     } catch (err) {
       console.error('Failed to update device:', err);
       setValidationError(t.deviceManagement.updateFailed);
@@ -198,9 +204,18 @@ export default function DeviceManagement() {
     try {
       await deleteDevice(deviceToDelete);
       setDeviceToDelete(null);
-      await loadDevicesByArea(selectedAreaId);
+      await loadDevicesByArea(selectedAreaId, deviceLoadOptions);
     } catch (err) {
       console.error('Failed to delete device:', err);
+    }
+  };
+
+  const handleReactivate = async (deviceId: string) => {
+    try {
+      await setDeviceActive(deviceId, true);
+      await loadDevicesByArea(selectedAreaId, deviceLoadOptions);
+    } catch (err) {
+      console.error('Failed to reactivate device:', err);
     }
   };
 
@@ -259,7 +274,7 @@ export default function DeviceManagement() {
         areaId: selectedAreaId || '',
         unitId: selectedArea.unitId,
       });
-      await loadDevicesByArea(selectedAreaId);
+      await loadDevicesByArea(selectedAreaId, deviceLoadOptions);
     } catch (err) {
       console.error('Failed to create device:', err);
       setValidationError(t.deviceManagement.createFailed);
@@ -297,6 +312,16 @@ export default function DeviceManagement() {
               onChange={(e) => setSearchTerm(e.target.value)}
               className={`min-w-0 flex-1 sm:flex-none rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-3 py-2 ${isRTL ? 'text-right' : 'text-left'}`}
             />
+
+            <label className="inline-flex items-center gap-2 text-sm text-gray-600 whitespace-nowrap cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showInactive}
+                onChange={(e) => setShowInactive(e.target.checked)}
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+              {t.deviceManagement.showInactive}
+            </label>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -349,7 +374,7 @@ export default function DeviceManagement() {
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {paginatedDevices.map(device => (
-              <tr key={device.id}>
+              <tr key={device.id} className={device.isActive === false ? 'bg-gray-50 text-gray-400' : ''}>
                 {/* Device Number */}
                 <td className="px-6 py-4 whitespace-nowrap text-sm">
                   {editingDevice?.id === device.id ? (
@@ -360,7 +385,14 @@ export default function DeviceManagement() {
                       className={`w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 ${isRTL ? 'text-right' : 'text-left'}`}
                     />
                   ) : (
-                    <span className={`font-medium text-gray-900 ${isRTL ? 'text-right' : 'text-left'}`}>{device.deviceNumber}</span>
+                    <span className={`font-medium ${device.isActive === false ? 'text-gray-500' : 'text-gray-900'} ${isRTL ? 'text-right' : 'text-left'}`}>
+                      {device.deviceNumber}
+                      {device.isActive === false && (
+                        <span className="ms-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-200 text-gray-700">
+                          {t.deviceManagement.inactive}
+                        </span>
+                      )}
+                    </span>
                   )}
                 </td>
 
@@ -455,12 +487,21 @@ export default function DeviceManagement() {
                     </div>
                   ) : (
                     <div className={`flex ${isRTL ? 'justify-start' : 'justify-end'} space-x-2 ${isRTL ? 'space-x-reverse' : ''}`}>
+                      <button onClick={() => setHistoryDevice(device)} className="text-gray-600 hover:text-gray-900" title={t.deviceManagement.history} aria-label={t.deviceManagement.history}>
+                        <History className="w-5 h-5" />
+                      </button>
                       <button onClick={() => handleEdit(device)} className="text-blue-600 hover:text-blue-900" title={t.common.edit}>
                         <Pencil className="w-5 h-5" />
                       </button>
-                      <button onClick={() => setDeviceToDelete(device.id)} className="text-red-600 hover:text-red-900" title={t.common.delete}>
-                        <Trash2 className="w-5 h-5" />
-                      </button>
+                      {device.isActive === false ? (
+                        <button onClick={() => handleReactivate(device.id)} className="text-green-600 hover:text-green-800" title={t.deviceManagement.reactivate} aria-label={t.deviceManagement.reactivate}>
+                          <RotateCcw className="w-5 h-5" />
+                        </button>
+                      ) : (
+                        <button onClick={() => setDeviceToDelete(device.id)} className="text-red-600 hover:text-red-900" title={t.deviceManagement.deactivateDevice} aria-label={t.deviceManagement.deactivateDevice}>
+                          <Trash2 className="w-5 h-5" />
+                        </button>
+                      )}
                     </div>
                   )}
                 </td>
@@ -644,9 +685,9 @@ export default function DeviceManagement() {
       {deviceToDelete && (
         <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg max-w-md w-full p-6">
-            <h3 className="text-lg font-medium text-gray-900">{t.deviceManagement.deleteDevice}</h3>
+            <h3 className="text-lg font-medium text-gray-900">{t.deviceManagement.deactivateDevice}</h3>
             <p className={`text-sm text-gray-500 my-4 ${isRTL ? 'text-right' : 'text-left'}`}>
-              {t.deviceManagement.deleteConfirm}
+              {t.deviceManagement.deactivateConfirm}
             </p>
             <div className={`flex ${isRTL ? 'justify-start space-x-reverse' : 'justify-end'} space-x-3`}>
               <button
@@ -659,11 +700,20 @@ export default function DeviceManagement() {
                 onClick={handleDelete}
                 className="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
               >
-                {t.common.delete}
+                {t.deviceManagement.deactivateDevice}
               </button>
             </div>
           </div>
         </div>
+      )}
+
+      {/* Device history */}
+      {historyDevice && (
+        <DeviceHistoryDialog
+          deviceId={historyDevice.id}
+          deviceNumber={historyDevice.deviceNumber}
+          onClose={() => setHistoryDevice(null)}
+        />
       )}
     </div>
   );

@@ -52,6 +52,44 @@ export interface Device {
   areaId: string;
   unitId: string;
   lastInspected?: Date;
+  /** false = לא פעיל (לא מופיע בסריקה ובטופס חדש). חסר = פעיל */
+  isActive?: boolean;
+}
+
+/** היסטוריית מכשיר כפי שמגיעה מ-GET Device/devices/{id}/history */
+export interface DeviceHistoryChange {
+  id: string;
+  fieldName: string;
+  oldValue: string | null;
+  newValue: string | null;
+  changedBy: string | null;
+  changedAt: string;
+}
+
+export interface DeviceHistoryInspection {
+  formId: string;
+  inspectionType: string | null;
+  notes: string | null;
+  inspectedAt: string;
+  inspectorName: string | null;
+  shift: string | null;
+  formStartTime: string | null;
+  formEndTime: string | null;
+  formAreaName: string | null;
+}
+
+export interface DeviceHistory {
+  device: {
+    id: string;
+    deviceNumber: string;
+    location: string | null;
+    baCheck: string | null;
+    areaName: string | null;
+    isActive: boolean;
+    createdAt: string;
+  };
+  changes: DeviceHistoryChange[];
+  inspections: DeviceHistoryInspection[];
 }
 
 export interface InspectionForm {

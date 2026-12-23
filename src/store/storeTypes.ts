@@ -6,6 +6,7 @@ import type {
   Unit,
   Area,
   User,
+  DeviceHistory,
 } from '../types/inspection';
 
 /** ---------------- ManagedUser ---------------- */
@@ -86,12 +87,16 @@ export interface InspectionState {
   updateDeviceInForm: (formId: string, device: any) => Promise<void>;
   uninspectDeviceInForm: (formId: string, deviceId: string) => Promise<void>;
 
-  loadDevices: (areaId: string) => Promise<void>;
-  loadDevicesByArea: (areaId: string) => Promise<void>;
-  loadAllDevices: () => Promise<void>;
+  /** includeInactive: גם מכשירים לא פעילים (מסך ניהול מכשירים בלבד) */
+  loadDevices: (areaId: string, options?: { includeInactive?: boolean }) => Promise<void>;
+  loadDevicesByArea: (areaId: string, options?: { includeInactive?: boolean }) => Promise<void>;
+  loadAllDevices: (options?: { includeInactive?: boolean }) => Promise<void>;
   addDevice: (device: Device) => Promise<void>;
   updateDevice: (device: Device) => Promise<void>;
+  /** "מחיקה" = העברה ללא פעיל (המכשיר וההיסטוריה שלו נשמרים) */
   deleteDevice: (deviceId: string) => Promise<void>;
+  setDeviceActive: (deviceId: string, isActive: boolean) => Promise<void>;
+  getDeviceHistory: (deviceId: string) => Promise<DeviceHistory>;
   checkDeviceNumberExists: (
     deviceNumber: string,
     unitId: string,

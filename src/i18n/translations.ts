@@ -229,6 +229,27 @@ export interface Translations {
     createFailed: string;
     updateFailed: string;
     deleteFailed: string;
+    deactivateDevice: string;
+    deactivateConfirm: string;
+    reactivate: string;
+    active: string;
+    inactive: string;
+    showInactive: string;
+    history: string;
+    historyTitle: string;
+    historyAll: string;
+    historyInspections: string;
+    historyChanges: string;
+    historyCreated: string;
+    historyEmpty: string;
+    historyLoadFailed: string;
+    changedBy: string;
+    inspectedBy: string;
+    fieldArea: string;
+    fieldUnit: string;
+    fieldStatus: string;
+    openForm: string;
+    noValue: string;
   };
 
   // Inspector Management
@@ -599,6 +620,27 @@ export const translations: Record<'en' | 'he', Translations> = {
       createFailed: 'Failed to create device. Please try again.',
       updateFailed: 'Failed to update device. Please try again.',
       deleteFailed: 'Failed to delete device. Please try again.',
+      deactivateDevice: 'Deactivate device',
+      deactivateConfirm: 'The device will no longer appear in scanning or new forms. Its inspections and history are kept, and it can be reactivated at any time.',
+      reactivate: 'Reactivate',
+      active: 'Active',
+      inactive: 'Inactive',
+      showInactive: 'Show inactive devices',
+      history: 'History',
+      historyTitle: 'Device history',
+      historyAll: 'All',
+      historyInspections: 'Inspections',
+      historyChanges: 'Changes',
+      historyCreated: 'Device created',
+      historyEmpty: 'No records to show',
+      historyLoadFailed: 'Failed to load history',
+      changedBy: 'Changed by',
+      inspectedBy: 'Inspected by',
+      fieldArea: 'Area',
+      fieldUnit: 'Unit',
+      fieldStatus: 'Status',
+      openForm: 'Open form',
+      noValue: 'Empty',
     },
 
     inspectorManagement: {
@@ -936,6 +978,27 @@ export const translations: Record<'en' | 'he', Translations> = {
       createFailed: 'יצירת מכשיר נכשלה. אנא נסה שוב.',
       updateFailed: 'עדכון מכשיר נכשל. אנא נסה שוב.',
       deleteFailed: 'מחיקת מכשיר נכשלה. אנא נסה שוב.',
+      deactivateDevice: 'העבר ללא פעיל',
+      deactivateConfirm: 'המכשיר לא יופיע יותר בסריקה ובטופס חדש. הבדיקות וההיסטוריה שלו נשמרות, ואפשר להפעיל אותו מחדש בכל עת.',
+      reactivate: 'הפעל מחדש',
+      active: 'פעיל',
+      inactive: 'לא פעיל',
+      showInactive: 'הצג גם מכשירים לא פעילים',
+      history: 'היסטוריה',
+      historyTitle: 'היסטוריית מכשיר',
+      historyAll: 'הכול',
+      historyInspections: 'בדיקות',
+      historyChanges: 'שינויים',
+      historyCreated: 'המכשיר נוצר',
+      historyEmpty: 'אין רשומות להצגה',
+      historyLoadFailed: 'טעינת ההיסטוריה נכשלה',
+      changedBy: 'שונה על ידי',
+      inspectedBy: 'נבדק על ידי',
+      fieldArea: 'אזור',
+      fieldUnit: 'יחידה',
+      fieldStatus: 'סטטוס',
+      openForm: 'פתח טופס',
+      noValue: 'ריק',
     },
 
     inspectorManagement: {
