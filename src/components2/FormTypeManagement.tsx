@@ -10,6 +10,22 @@ import PageHeader from './shared/PageHeader';
  * - MASTER: כל הטפסים - שם, יחידת בעלים, פעיל, פתוח לשיתוף, זמין לכל היחידות, ויחידות משותפות.
  * - ADMIN:  הטפסים ביחידה שלו, והוספה/הסרה של טפסים שסומנו "פתוח לשיתוף" - ליחידה שלו בלבד.
  */
+/** פירוט השגיאה מהשרת (סטטוס + הודעה), כדי שיהיה ברור למה השמירה נכשלה */
+function serverErrorDetail(error: unknown): string {
+  const e = error as { response?: { status?: number; data?: unknown }; message?: string };
+  const status = e?.response?.status;
+  const data = e?.response?.data;
+  let text = '';
+  if (typeof data === 'string') text = data;
+  else if (data && typeof data === 'object') {
+    const d = data as { title?: string; errors?: Record<string, string[]> };
+    const fieldErrors = d.errors ? Object.values(d.errors).flat().join(' ') : '';
+    text = [d.title, fieldErrors].filter(Boolean).join(' ');
+  }
+  if (!text) text = e?.message || '';
+  return [status ? `(${status})` : '', text].filter(Boolean).join(' ').slice(0, 300);
+}
+
 export default function FormTypeManagement() {
   const { t, isRTL } = useTranslation();
   const ft = t.formTypes;
@@ -62,8 +78,8 @@ export default function FormTypeManagement() {
     setActionError(null);
     try {
       await action();
-    } catch {
-      setActionError(ft.saveFailed);
+    } catch (error) {
+      setActionError(`${ft.saveFailed}: ${serverErrorDetail(error)}`);
     }
   };
 
