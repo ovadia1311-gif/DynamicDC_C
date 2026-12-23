@@ -337,3 +337,12 @@ export function effectiveFormsEndDate(endDate: Date): Date {
   endOfToday.setHours(23, 59, 59, 999);
   return endOfToday;
 }
+
+/**
+ * ערך טקסט מתשובת השרת: מחרוזת/מספר נשמרים, כל דבר אחר (null, {} שמגיע מ-NULL ב-DB) -> null.
+ */
+export function asText(value: unknown): string | null {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return null;
+}

@@ -1,7 +1,7 @@
 import { api } from '../config/api';
 import type { FormType, FormTypeSharedUnit } from '../types/inspection';
 import { API } from './apiPaths';
-import { errorMessage } from './helpers';
+import { errorMessage, asText } from './helpers';
 import { FORM_MODULES, DEFAULT_FORM_TYPES } from '../forms/registry';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
@@ -19,19 +19,20 @@ export type FormTypesSliceKeys =
 /** שיתופים מגיעים מה-SP כ-JSON עם שמות שדות באותיות גדולות (UnitId) - מנרמלים */
 const normalizeSharedUnits = (value: unknown): FormTypeSharedUnit[] =>
   (Array.isArray(value) ? value : []).map((u: any) => ({
-    unitId: String(u.unitId ?? u.UnitId ?? ''),
-    unitName: String(u.unitName ?? u.UnitName ?? ''),
-    addedBy: u.addedBy ?? u.AddedBy ?? null,
-    addedAt: u.addedAt ?? u.AddedAt ?? null,
+    unitId: asText(u.unitId ?? u.UnitId) ?? '',
+    unitName: asText(u.unitName ?? u.UnitName) ?? '',
+    addedBy: asText(u.addedBy ?? u.AddedBy),
+    addedAt: asText(u.addedAt ?? u.AddedAt),
   }));
 
 const normalizeFormType = (f: any): FormType => ({
   id: String(f.id),
   code: String(f.code),
-  name: String(f.name ?? ''),
-  description: f.description ?? null,
-  ownerUnitId: f.ownerUnitId ? String(f.ownerUnitId) : null,
-  ownerUnitName: f.ownerUnitName ?? null,
+  // NULL ב-DB יכול להגיע כ-{} - asText הופך אותו ל-null (אחרת נשלח "[object Object]" כיחידת בעלים)
+  name: asText(f.name) ?? '',
+  description: asText(f.description),
+  ownerUnitId: asText(f.ownerUnitId),
+  ownerUnitName: asText(f.ownerUnitName),
   isShareable: !!f.isShareable,
   isForAllUnits: !!f.isForAllUnits,
   isActive: f.isActive === undefined ? true : !!f.isActive,

@@ -1,7 +1,7 @@
 import { api } from '../config/api';
 import type { Device } from '../types/inspection';
 import { API } from './apiPaths';
-import { normalizeRole, belongsToUnit, errorMessage } from './helpers';
+import { normalizeRole, belongsToUnit, errorMessage, asText } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 /** שם המשתמש שמבצע את השינוי, לרישום בהיסטוריה */
@@ -312,10 +312,37 @@ export const createDevicesSlice = (
 
     getDeviceHistory: async (deviceId) => {
       const { data } = await api.get(API.deviceHistory(deviceId));
+      const d = data?.device ?? {};
+      // שדות ריקים ב-DB יכולים להגיע כ-{} - asText מנרמל אותם ל-null
       return {
-        device: data?.device,
-        changes: Array.isArray(data?.changes) ? data.changes : [],
-        inspections: Array.isArray(data?.inspections) ? data.inspections : [],
+        device: {
+          id: asText(d.id) ?? deviceId,
+          deviceNumber: asText(d.deviceNumber) ?? '',
+          location: asText(d.location),
+          baCheck: asText(d.baCheck),
+          areaName: asText(d.areaName),
+          isActive: d.isActive !== false,
+          createdAt: asText(d.createdAt) ?? '',
+        },
+        changes: (Array.isArray(data?.changes) ? data.changes : []).map((c: any) => ({
+          id: asText(c.id) ?? '',
+          fieldName: asText(c.fieldName) ?? '',
+          oldValue: asText(c.oldValue),
+          newValue: asText(c.newValue),
+          changedBy: asText(c.changedBy),
+          changedAt: asText(c.changedAt) ?? '',
+        })),
+        inspections: (Array.isArray(data?.inspections) ? data.inspections : []).map((i: any) => ({
+          formId: asText(i.formId) ?? '',
+          inspectionType: asText(i.inspectionType),
+          notes: asText(i.notes),
+          inspectedAt: asText(i.inspectedAt) ?? '',
+          inspectorName: asText(i.inspectorName),
+          shift: asText(i.shift),
+          formStartTime: asText(i.formStartTime),
+          formEndTime: asText(i.formEndTime),
+          formAreaName: asText(i.formAreaName),
+        })),
       };
     },
 
