@@ -56,45 +56,43 @@ export default function DeviceManagement() {
 
   const effectiveUnitId = getEffectiveUnitId();
 
-  /** טעינה ראשונית של אזורים (לפי יחידה אפקטיבית), ואז טעינת מכשירים לפי האזור הראשון */
+  /**
+   * טעינת אזורים של היחידה הפעילה ובחירת אזור - בכניסה למסך ובכל החלפת יחידה (MASTER).
+   * קודם היו כאן שני effects שרצו יחד בכניסה, וקראו את רשימת האזורים הישנה (מלפני הטעינה),
+   * כך שבכניסה הראשונה לא נבחר אזור ונטענו כל המכשירים.
+   */
   useEffect(() => {
-    (async () => {
-      await loadAreas();
-      // קבע אזור ראשון אם קיים
-      const firstArea = effectiveUnitId
-        ? areas.find(a => a.unitId === effectiveUnitId) || areas[0]
-        : areas[0];
-
-      if (firstArea) {
-        setSelectedAreaId(firstArea.id);
-        await loadDevicesByArea(firstArea.id);
-      } else {
-        // אין אזורים? נטען רשימת מכשירים כללית כ־fallback
-        await loadAllDevices();
-      }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // mount only
-
-  /** כאשר מתחלפת יחידה (מאסטר) נטען אזורים חדשים ונתקדם לאזור ראשון */
-  useEffect(() => {
-    if (!currentUser || !isMasterUser) return;
+    if (!currentUser) return;
+    let cancelled = false;
 
     (async () => {
       await loadAreas();
-      const firstArea = effectiveUnitId
-        ? areas.find(a => a.unitId === effectiveUnitId) || areas[0]
-        : areas[0];
+      if (cancelled) return;
 
-      if (firstArea) {
-        setSelectedAreaId(firstArea.id);
-        await loadDevicesByArea(firstArea.id);
+      // קוראים את האזורים העדכניים מה-store (ולא מה-closure של הרינדור הקודם)
+      const state = useInspectionStore.getState();
+      const unitId = state.getEffectiveUnitId();
+      const unitAreas = unitId
+        ? state.areas.filter(a => a.unitId === unitId)
+        : state.areas;
+
+      if (unitAreas.length > 0) {
+        // שומרים את האזור שנבחר אם הוא עדיין ביחידה, אחרת הראשון
+        setSelectedAreaId(prev =>
+          unitAreas.some(a => a.id === prev) ? prev : unitAreas[0].id
+        );
       } else {
+        // אין אזורים ביחידה - מציגים את כל המכשירים שלה
+        setSelectedAreaId('');
         await loadAllDevices();
       }
     })();
+
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedUnitId, isMasterUser, currentUser]);
+  }, [effectiveUnitId, currentUser?.id]);
 
   /** כשהמשתמש בוחר אזור — נטען מכשירים עבורו */
   useEffect(() => {
@@ -271,12 +269,12 @@ export default function DeviceManagement() {
   return (
     <div className={`bg-white rounded-lg shadow ${isRTL ? 'rtl' : 'ltr'}`}>
       {/* Toolbar/Header */}
-      <div className="p-6 border-b border-gray-200">
+      <div className="p-4 sm:p-6 border-b border-gray-200">
         <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3`}>
-          <div className={`flex items-center ${isRTL ? 'space-x-reverse' : ''} space-x-3`}>
+          <div className="flex flex-wrap items-center gap-3">
             {/* Area filter */}
-            <div className="flex items-center">
-              <label className={`mr-2 text-sm text-gray-600 ${isRTL ? 'ml-2 mr-0' : ''}`}>
+            <div className="flex items-center gap-2">
+              <label className="text-sm text-gray-600 whitespace-nowrap">
                 {t.dashboard.area}
               </label>
               <select
@@ -297,13 +295,13 @@ export default function DeviceManagement() {
               placeholder={t.common.search}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className={`rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-3 py-2 ${isRTL ? 'text-right' : 'text-left'}`}
+              className={`min-w-0 flex-1 sm:flex-none rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-3 py-2 ${isRTL ? 'text-right' : 'text-left'}`}
             />
           </div>
 
-          <div className={`flex items-center ${isRTL ? 'space-x-reverse' : ''} space-x-3`}>
-            <div className="flex items-center space-x-2">
-              <span className={`text-sm text-gray-600 ${isRTL ? 'text-right' : 'text-left'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className={`text-sm text-gray-600 whitespace-nowrap ${isRTL ? 'text-right' : 'text-left'}`}>
                 {t.common.itemsPerPage || 'Items per page'}:
               </span>
               <select

@@ -14,7 +14,6 @@ import DeviceDetails from '../components2/DeviceDetails';
 import ManagementDashboard from '../components2/ManagementDashboard';
 import InspectorManagement from '../components2/InspectorManagement';
 import UnitAreaManagement from '../components2/UnitAreaManagement';
-import DeviceManagement from '../components2/DeviceManagement';
 import MasterUserManagement from '../components2/MasterUserManagement';
 
 import { useInspectionStore } from '../store/inspectionStore';
@@ -326,7 +325,8 @@ export const AppRouter: React.FC =
             'master',
           ]}
         >
-          <DeviceManagement />
+          {/* המסך מוצג בתוך הדשבורד, עם כותרת, בחירת יחידה ותפריט */}
+          <Redirect to="/management-dashboard?view=devices" />
         </RoleRoute>
 
         {/*

@@ -26,6 +26,29 @@ type RouteParams = { formId: string };
 export default function FormDevices() {
   const navigate = useHistory();
   const { t, isRTL } = useTranslation();
+
+  /** בדיקת BA כתג צבעוני ומתורגם (כמו בניהול מכשירים) */
+  const renderBaCheck = (value: unknown) => {
+    const key = String(value || '').trim().toLowerCase();
+    if (!key) return <span>-</span>;
+    const color =
+      key === 'green' ? 'bg-green-100 text-green-800'
+        : key === 'yellow' ? 'bg-yellow-100 text-yellow-800'
+          : key === 'red' ? 'bg-red-100 text-red-800'
+            : 'bg-gray-100 text-gray-700';
+    return (
+      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${color}`}>
+        {t.baCheck[key as keyof typeof t.baCheck] || key}
+      </span>
+    );
+  };
+
+  /** סוג בדיקה מתורגם (routine / maintenance / repair) */
+  const inspectionTypeLabel = (value: unknown) => {
+    const key = String(value || '').trim();
+    if (!key) return '-';
+    return t.deviceDetails[key as 'routine' | 'maintenance' | 'repair'] || key;
+  };
   const { formId } = useParams<RouteParams>();
 
   const {
@@ -518,29 +541,60 @@ export default function FormDevices() {
               {t?.forms?.noDevices || 'לא נמצאו מכשירים בטופס זה'}
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* מובייל: כרטיס לכל מכשיר במקום טבלה רחבה */}
+            <ul className="sm:hidden divide-y divide-gray-100">
+              {form.devices.map((d: any) => {
+                const original: any = findOriginalDevice(d);
+                return (
+                  <li key={`m-${d.deviceNumber}-${d.inspectedAt || ''}`} className="py-3 space-y-1 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-gray-900">{d.deviceNumber}</span>
+                      {renderBaCheck(original.baCheck)}
+                    </div>
+                    <div className="text-gray-700">{original.location || '-'}</div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-gray-500">
+                      <span>{inspectionTypeLabel(d.inspectionType)}</span>
+                      <span>{d.inspectedAt ? new Date(d.inspectedAt).toLocaleString() : '-'}</span>
+                    </div>
+                    {d.notes && (
+                      <div className="text-xs text-gray-600">
+                        {t?.forms?.inspectionNotes || 'הערות בדיקה'}: {d.notes}
+                      </div>
+                    )}
+                    {original.managerNotes && (
+                      <div className="text-xs text-gray-600">
+                        {t?.forms?.managerNotes || 'הערות מנהל'}: {original.managerNotes}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="hidden sm:block overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 text-sm">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className={`px-4 py-3 ${isRTL ? 'text-right' : 'text-left'} text-xs font-medium text-gray-500 uppercase`}>
                       {t?.forms?.deviceNumber || 'מספר מכשיר'}
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className={`px-4 py-3 ${isRTL ? 'text-right' : 'text-left'} text-xs font-medium text-gray-500 uppercase`}>
                       {t?.forms?.location || 'מיקום'}
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className={`px-4 py-3 ${isRTL ? 'text-right' : 'text-left'} text-xs font-medium text-gray-500 uppercase`}>
                       BA
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className={`px-4 py-3 ${isRTL ? 'text-right' : 'text-left'} text-xs font-medium text-gray-500 uppercase`}>
                       {t?.forms?.managerNotes || 'הערות מנהל'}
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className={`px-4 py-3 ${isRTL ? 'text-right' : 'text-left'} text-xs font-medium text-gray-500 uppercase`}>
                       {t?.forms?.inspectionType || 'סוג בדיקה'}
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className={`px-4 py-3 ${isRTL ? 'text-right' : 'text-left'} text-xs font-medium text-gray-500 uppercase`}>
                       {t?.forms?.inspectionTime || 'זמן בדיקה'}
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className={`px-4 py-3 ${isRTL ? 'text-right' : 'text-left'} text-xs font-medium text-gray-500 uppercase`}>
                       {t?.forms?.inspectionNotes || 'הערות בדיקה'}
                     </th>
                   </tr>
@@ -558,9 +612,7 @@ export default function FormDevices() {
                           {original.location || '-'}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-700">
-                          {String(original.baCheck || '')
-                            .toUpperCase()
-                            .trim() || '-'}
+                          {renderBaCheck(original.baCheck)}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-700 max-w-xs">
                           <span className="line-clamp-2">
@@ -568,7 +620,7 @@ export default function FormDevices() {
                           </span>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-700">
-                          {d.inspectionType || '-'}
+                          {inspectionTypeLabel(d.inspectionType)}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap text-gray-700">
                           {d.inspectedAt
@@ -588,6 +640,7 @@ export default function FormDevices() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       </div>

@@ -200,7 +200,7 @@ export default function InspectionForm() {
                 className={`block w-full ${isRTL ? 'pr-4 pl-4 text-right' : 'pl-4 pr-4 text-left'} py-3 text-base border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 rounded-lg transition-colors duration-200`}
                 required
               >
-                <option value="">{t.unitAreaManagement.selectUnit}</option>
+                <option value="">{t.unitAreaManagement.selectArea}</option>
                 {userAreas.map((area) => (
                   <option key={area.id} value={area.id}>
                     {area.name}
@@ -249,7 +249,7 @@ export default function InspectionForm() {
             </div>
 
             {/* Devices counter */}
-            {devices.length > 0 && (
+            {selectedAreaId && devices.length > 0 && (
               <div className={`text-sm text-gray-600 bg-blue-50 p-4 rounded-lg flex items-center justify-center ${isRTL ? 'text-right' : 'text-left'}`}>
                 {devices.length} {t.inspectionForm.devicesAvailable} {getAreaName(selectedAreaId)}
               </div>

@@ -218,6 +218,16 @@ export default function ManagementDashboard() {
     return matchesArea && matchesShift && matchesStatus && matchesSearch;
   });
 
+  /** תג סטטוס לטופס (משמש בכרטיסים במובייל) */
+  const renderStatusBadge = (status: ReturnType<typeof getFormStatus>) =>
+    status === 'completed' ? (
+      <span className="inline-flex items-center gap-1 text-green-700 text-sm"><CheckCircle2 className="w-4 h-4" />{t.dashboard.completed}</span>
+    ) : status === 'incomplete' ? (
+      <span className="inline-flex items-center gap-1 text-orange-700 text-sm"><AlertTriangle className="w-4 h-4" />{t.dashboard.incomplete}</span>
+    ) : (
+      <span className="inline-flex items-center gap-1 text-amber-600 text-sm"><Clock className="w-4 h-4" />{t.dashboard.inProgress}</span>
+    );
+
   // Pagination calculations
   const totalItems = filteredForms.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -481,7 +491,72 @@ export default function ManagementDashboard() {
             {/* Forms Table */}
             {!isLoading && !error && (
               <>
-                <div className="overflow-x-auto">
+                {/* מובייל: כרטיס לכל טופס במקום טבלה רחבה */}
+                <ul className="sm:hidden divide-y divide-gray-100">
+                  {paginatedForms.map((form) => {
+                    const inspectedDevices = form.devices.length;
+                    const progress = (inspectedDevices / form.expectedDeviceCount) * 100;
+                    const status = getFormStatus(form);
+
+                    return (
+                      <li
+                        key={`m-${form.id}`}
+                        onClick={() => navigate.push(`/management/form/${form.id}`)}
+                        className="p-4 space-y-2 active:bg-blue-50 cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-gray-900">{form.inspectorName}</span>
+                          {renderStatusBadge(status)}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          {getAreaName(form.id, form.areaId)} · {t.dashboard[form.shift as keyof typeof t.dashboard] || form.shift}
+                        </div>
+                        <div className="text-xs text-gray-500">
+                          {new Date(form.startTime).toLocaleString()}
+                          {form.endTime && <> · {t.dashboard.ended}: {new Date(form.endTime).toLocaleString()}</>}
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className="flex-1 bg-gray-200 rounded-full h-1.5">
+                            <div
+                              className={`h-1.5 rounded-full ${status === 'completed' ? 'bg-green-600' : status === 'incomplete' ? 'bg-orange-600' : 'bg-blue-600'}`}
+                              style={{ width: `${progress}%` }}
+                            />
+                          </div>
+                          <span className="text-xs text-gray-700 whitespace-nowrap">
+                            {inspectedDevices} / {form.expectedDeviceCount}
+                          </span>
+                          {(status === 'in_progress' || status === 'incomplete') && (
+                            <button
+                              onClick={(e) => handleContinueInspection(e, form)}
+                              className="text-blue-600 p-2 rounded-md hover:bg-blue-50"
+                              title={t.dashboard.continueInspection}
+                              aria-label={t.dashboard.continueInspection}
+                            >
+                              <PlayCircle className="w-6 h-6" />
+                            </button>
+                          )}
+                          {(isAdmin() || isMaster()) && (
+                            <button
+                              onClick={(e) => handleDeleteClick(e, form.id)}
+                              className="text-red-600 p-2 rounded-md hover:bg-red-50"
+                              title={t.dashboard.deleteForm}
+                              aria-label={t.dashboard.deleteForm}
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                  {paginatedForms.length === 0 && !isLoading && (
+                    <li className="py-10 px-4 text-center text-gray-500 text-sm">
+                      {filteredForms.length === 0 ? t.dashboard.noFormsFound : t.common.noResults || 'No results on this page'}
+                    </li>
+                  )}
+                </ul>
+
+                <div className="hidden sm:block overflow-x-auto">
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-100">
                       <tr>
