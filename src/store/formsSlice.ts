@@ -1,7 +1,7 @@
 import { api } from '../config/api';
 import type { InspectionForm } from '../types/inspection';
 import { API } from './apiPaths';
-import { belongsToUnit, errorMessage, readActiveFormId, writeActiveFormId } from './helpers';
+import { belongsToUnit, errorMessage, readActiveFormId, writeActiveFormId, effectiveFormsEndDate } from './helpers';
 import type { InspectionState, SetState, GetState } from './storeTypes';
 
 export type FormsSliceKeys =
@@ -218,7 +218,7 @@ export const createFormsSlice = (
           startDate:
             formsDateRange.startDate.toISOString(),
           endDate:
-            formsDateRange.endDate.toISOString(),
+            effectiveFormsEndDate(formsDateRange.endDate).toISOString(),
           unitId,
         };
 

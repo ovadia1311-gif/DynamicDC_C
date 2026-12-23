@@ -319,3 +319,21 @@ export function writeActiveFormId(formId: string | null) {
     localStorage.removeItem(LS_ACTIVE_FORM_KEY);
   }
 }
+
+/**
+ * סוף הטווח בפועל לשליפת טפסים: טווח שמגיע עד היום ("החודש", "3 חודשים" וכו')
+ * נשלף תמיד עד סוף היום הנוכחי - כדי שטופס שנוצר אחרי טעינת האפליקציה יופיע.
+ * טווח מותאם שהסתיים בעבר נשאר כמו שהוא.
+ */
+export function effectiveFormsEndDate(endDate: Date): Date {
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  if (endDate.getTime() < startOfToday.getTime()) {
+    return endDate;
+  }
+
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+  return endOfToday;
+}
